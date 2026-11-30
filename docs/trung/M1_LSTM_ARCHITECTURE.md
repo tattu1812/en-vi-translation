@@ -10,9 +10,9 @@ Dự án so sánh dịch EN→VI giữa Seq2Seq LSTM và Transformer, cùng IWSL
 
 ## 2. Data và tokenizer V3
 
-`src/data/dataloader.py:10-22,30-80,95-175`: `shared_assets/data/iwslt15/{train,validation,test}.{en,vi}` UTF-8, cặp theo dòng; có 131000/1553/1268 cặp V3 theo kiểm tra runtime. Train được lọc theo 100 đơn vị whitespace, ratio 2.5 (`scripts/clean_iwslt15.py`), khác 100 subword; validation/test không bị lọc chiều dài. DataLoader không truncate, S/T phụ thuộc batch. Proposal ghi số train gốc 133317; V3 train sau lọc là 131000, xem `docs/dataset_manifest.md`.
+`src/data/dataloader.py:10-22,30-80,95-175`: `src/data/processed/{train,validation,test}.{en,vi}` UTF-8, cặp theo dòng; có 131000/1553/1268 cặp V3 theo kiểm tra runtime. Train được lọc theo 100 đơn vị whitespace, ratio 2.5 (`scripts/clean_iwslt15.py`), khác 100 subword; validation/test không bị lọc chiều dài. DataLoader không truncate, S/T phụ thuộc batch. Proposal ghi số train gốc 133317; V3 train sau lọc là 131000, xem `docs/dataset_manifest.md`.
 
-`shared_assets/tokenizer/spm_envi_bpe_8000.model`: SentencePiece BPE chung EN/VI, vocab V=8000; **runtime xác minh** PAD=0, UNK=1, BOS=2, EOS=3; `scripts/train_tokenizer.py` mô tả BPE trên train hai ngôn ngữ. Encode source + EOS; target encode không BOS/EOS trong dataset. `collate_fn` thêm BOS vào input, EOS vào target, pad phải bằng 0. Không có bộ hậu xử lý giải mã trong repo; **PROPOSED — PENDING APPROVAL**: dừng tại EOS, bỏ BOS/PAD/EOS trước `sp.decode`, giữ UNK. Không sửa pipeline.
+`src/data/tokenizer/spm_envi_bpe_8000.model`: SentencePiece BPE chung EN/VI, vocab V=8000; **runtime xác minh** PAD=0, UNK=1, BOS=2, EOS=3; `scripts/train_tokenizer.py` mô tả BPE trên train hai ngôn ngữ. Encode source + EOS; target encode không BOS/EOS trong dataset. `collate_fn` thêm BOS vào input, EOS vào target, pad phải bằng 0. Không có bộ hậu xử lý giải mã trong repo; **PROPOSED — PENDING APPROVAL**: dừng tại EOS, bỏ BOS/PAD/EOS trước `sp.decode`, giữ UNK. Không sửa pipeline.
 
 | Trường | Shape | dtype | Quy ước |
 |---|---|---|---|

@@ -8,10 +8,10 @@ from torch.utils.data import Dataset, DataLoader
 from torch.nn.utils.rnn import pad_sequence
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA_DIR = ROOT / "shared_assets/data/iwslt15"
+DATA_DIR = ROOT / "src/data/processed"
 
 TOKENIZER_PATH = (
-    ROOT / "shared_assets/tokenizer"
+    ROOT / "src/data/tokenizer"
     / "spm_envi_bpe_8000.model"
 )
 

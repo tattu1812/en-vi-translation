@@ -7,10 +7,7 @@ from src.data.text_normalization import normalize_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
-RAW_DIR = (
-    ROOT / "local_artifacts/data/iwslt15"
-    / "nmt-en-vi-master/data"
-)
+RAW_DIR = ROOT / "src/data/raw"
 
 # Luu rieng phien ban moi, khong ghi de ban cu.
 CLEAN_DIR = (

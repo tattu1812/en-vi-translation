@@ -95,11 +95,11 @@ SentencePiece BPE V3 được huấn luyện trên hai file train đã làm sạ
 
 | Tài nguyên | Đường dẫn |
 |---|---|
-| Sáu file EN/VI gốc sau khi giải nén | `local_artifacts/data/iwslt15/nmt-en-vi-master/data/` |
+| Sáu file EN/VI gốc sau khi giải nén | `src/data/raw/` |
 | Dữ liệu V3 cục bộ | `local_artifacts/data/iwslt15/cleaned_v3/` |
 | Corpus train, tokenizer và vocabulary cục bộ | `local_artifacts/tokenizer_v3/` |
-| Dữ liệu V3 dùng chung | `shared_assets/data/iwslt15/` |
-| Model SentencePiece và vocabulary V3 dùng chung | `shared_assets/tokenizer/` |
+| Dữ liệu V3 dùng chung | `src/data/processed/` |
+| Model SentencePiece và vocabulary V3 dùng chung | `src/data/tokenizer/` |
 
 Để tái tạo pipeline từ dữ liệu gốc, giải nén các file được liệt kê ở mục 2 vào đường dẫn tương ứng rồi chạy các lệnh sau từ thư mục gốc của repository.
 
@@ -109,7 +109,7 @@ python -m scripts.clean_iwslt15
 python -m scripts.train_tokenizer
 ```
 
-`local_artifacts/` được Git bỏ qua. Nhánh `tu/8-detokenize-iwslt15` đã chứa sáu file dữ liệu V3 và hai file tokenizer V3 trong `shared_assets/`. Bản dùng chung có thể được kiểm tra bằng `(cd shared_assets && sha256sum -c SHA256SUMS)`. Bài kiểm thử tokenizer tải trực tiếp file `.model` đã huấn luyện và kiểm tra hành vi encode/decode. Việc tái tạo artifact từ dữ liệu gốc dùng các script trên.
+`local_artifacts/` được Git bỏ qua. Repository hiện chứa sáu file dữ liệu V3 và hai file tokenizer V3 trong `src/data/`. Bản dùng chung có thể được kiểm tra bằng `(cd src/data && sha256sum -c SHA256SUMS)`. Bài kiểm thử tokenizer tải trực tiếp file `.model` đã huấn luyện và kiểm tra hành vi encode/decode. Việc tái tạo artifact từ dữ liệu gốc dùng các script trên.
 
 Nhóm cần xác minh điều khoản sử dụng và phân phối dữ liệu từ nguồn tương ứng trước khi chia sẻ dữ liệu ra bên ngoài. Việc lưu tài nguyên trên nhánh làm việc không xác nhận quyền phân phối lại.
 
@@ -126,3 +126,15 @@ Nhóm cần xác minh điều khoản sử dụng và phân phối dữ liệu t
 - **T3:** Đã huấn luyện SentencePiece BPE V3 và kiểm tra model, vocabulary, ID đặc biệt và encode/decode.
 - **T4:** DataLoader đã qua kiểm thử trên cả ba tập với tài nguyên V3 dùng chung.
 - **T5:** SacreBLEU đã qua kiểm thử. Smoke test dùng tham chiếu làm dự đoán đạt BLEU 100 trên 1.268 câu. Điểm BLEU của hai mô hình sẽ được xác định sau khi đánh giá bản dịch thực tế.
+
+### Cấu trúc dữ liệu sau tái cấu trúc
+
+- `src/data/raw/`: Dữ liệu gốc, chỉ lưu cục bộ và được Git bỏ qua.
+- `src/data/processed/`: Dữ liệu văn bản đã làm sạch V3.
+- `src/data/tokenizer/`: SentencePiece BPE V3 chính thức.
+- `src/data/SHA256SUMS`: Checksum của tám file dùng chung.
+
+DataLoader tiếp tục thực hiện SentencePiece encoding khi đọc dữ liệu.
+
+Các script tái tạo dữ liệu và tokenizer lưu đầu ra trong
+`local_artifacts/` để tránh ghi đè tài nguyên V3 chính thức.

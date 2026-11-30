@@ -50,3 +50,6 @@ main_test_backup.tex
 # Local backup files
 *_backup.*
 main_test_backup.tex
+
+# Raw IWSLT15 dataset
+/src/data/raw/

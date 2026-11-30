@@ -83,19 +83,22 @@ python -c "import torch, sentencepiece; print('Dependencies OK')"
 Các tài nguyên dùng chung của pipeline IWSLT’15 V3:
 
 ```text
-shared_assets/
+src/data/
+├── raw/                     # Local only, ignored by Git
+├── processed/
+│   ├── train.en
+│   ├── train.vi
+│   ├── validation.en
+│   ├── validation.vi
+│   ├── test.en
+│   └── test.vi
+├── tokenizer/
+│   ├── spm_envi_bpe_8000.model
+│   └── spm_envi_bpe_8000.vocab
 ├── SHA256SUMS
-├── data/
-│   └── iwslt15/
-│       ├── train.en
-│       ├── train.vi
-│       ├── validation.en
-│       ├── validation.vi
-│       ├── test.en
-│       └── test.vi
-└── tokenizer/
-    ├── spm_envi_bpe_8000.model
-    └── spm_envi_bpe_8000.vocab
+├── __init__.py
+├── dataloader.py
+└── text_normalization.py
 ```
 
 **Thống kê dữ liệu sau làm sạch:**
@@ -124,9 +127,7 @@ V3 chuẩn hóa Unicode và khoảng trắng, giải mã HTML entities và detok
 **Kiểm tra tính toàn vẹn của các file:**
 
 ```bash
-cd shared_assets
-sha256sum -c SHA256SUMS
-cd ..
+(cd src/data && sha256sum -c SHA256SUMS)
 ```
 
 **Chạy kiểm thử DataLoader:**
