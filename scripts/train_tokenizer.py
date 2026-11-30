@@ -4,7 +4,7 @@ import sentencepiece as spm
 
 ROOT = Path(__file__).resolve().parents[1]
 
-DATA_DIR = ROOT / "local_artifacts/data/iwslt15/cleaned_v3"
+DATA_DIR = ROOT / "src/data/processed"
 TOKENIZER_DIR = ROOT / "local_artifacts/tokenizer_v3"
 TOKENIZER_DIR.mkdir(parents=True, exist_ok=True)
 

@@ -8,7 +8,7 @@ from sacrebleu.metrics import BLEU
 
 ROOT = Path(__file__).resolve().parents[2]
 
-DATA_DIR = ROOT / "shared_assets/data/iwslt15"
+DATA_DIR = ROOT / "src/data/processed"
 
 LENGTH_GROUPS = {
     "le_10": (1, 10),

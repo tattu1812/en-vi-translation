@@ -24,7 +24,7 @@ Ngày 21/11/2026; repository `C:\Users\MSI\Desktop\en-vi-translation`, branch `t
 
 - `docs/proposal/main.tex:57-69,79-108,113-151` quy định các thông số nêu trên. Proposal ghi 133317 cặp train gốc; `docs/dataset_manifest.md` và data V3 cho 131000 sau lọc. Filter 100 trong `scripts/clean_iwslt15.py` là whitespace units, không phải BPE; validation/test không bị lọc chiều dài.
 - `src/data/dataloader.py:18-22,30-80,95-149` tạo source + EOS, target input BOS+tokens và target target tokens+EOS, pad phải, mask `src_ids.eq(PAD_ID)`/`tgt_input_ids.eq(PAD_ID)` — **True=PAD**. Lấy cùng model tokenizer cho cả EN/VI. Không có truncation BPE.
-- `scripts/train_tokenizer.py` gộp train hai ngôn ngữ, BPE vocab 8000 và IDs 0/1/2/3. `shared_assets/tokenizer/spm_envi_bpe_8000.model` được load trực tiếp trong lần test này.
+- `scripts/train_tokenizer.py` gộp train hai ngôn ngữ, BPE vocab 8000 và IDs 0/1/2/3. `src/data/tokenizer/spm_envi_bpe_8000.model` được load trực tiếp trong lần test này.
 - `README.md:261` nói mỗi model tự triển khai loop; `Sơ đồ công việc nhóm.html:174-176,193-195` giao Đức D3 loop chung và nối tới M4. Chưa thấy loop hoặc hai model trong `src/` hiện có. Đây là phân công cần thống nhất, không ngăn bắt đầu modules M2.
 
 ## Runtime validation — VERIFIED

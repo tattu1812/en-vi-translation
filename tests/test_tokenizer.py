@@ -5,7 +5,7 @@ import sentencepiece as spm
 
 MODEL_PATH = (
     Path(__file__).resolve().parents[1]
-    / "shared_assets/tokenizer/spm_envi_bpe_8000.model"
+    / "src/data/tokenizer/spm_envi_bpe_8000.model"
 )
 
 
