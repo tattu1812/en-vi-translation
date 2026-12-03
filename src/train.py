@@ -203,6 +203,9 @@ def main():
 
     last_val = math.nan
     for epoch in range(start, a.epochs + 1):
+        if bad >= a.patience:                                      # resumed a run that had already early-stopped
+            print(f"Early stopping was already reached at epoch {epoch - 1}: nothing to train.")
+            break
         t0 = time.time()
         train_loss, train_loss_ls, gnorm = train_epoch(model, spec, train_dl, opt, sched, scaler, device, amp, a)
         last_val = evaluate(model, spec, val_dl, device, amp, a.max_val_batches)
