@@ -112,10 +112,10 @@ def rng_state():
 
 
 def set_rng_state(s):
-    torch.set_rng_state(s["torch"])
+    torch.set_rng_state(s["torch"].cpu())
     random.setstate(s["python"])
     if s["cuda"] is not None and torch.cuda.is_available():
-        torch.cuda.set_rng_state_all(s["cuda"])
+        torch.cuda.set_rng_state_all([state.cpu() for state in s["cuda"]])
 
 
 def parse_args():
