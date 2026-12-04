@@ -34,7 +34,8 @@ SPECS = {
         schedule=lambda a: (lambda step: 1.0),                                   # constant lr
     ),
     "transformer": dict(
-        build=lambda a: Transformer(VOCAB_SIZE, dropout=a.dropout, pad_idx=PAD_ID),
+        build=lambda a: Transformer(VOCAB_SIZE, n_layers=getattr(a, "n_layers", None) or 3,   # getattr: checkpoints saved before --n-layers existed
+                                    dropout=a.dropout, pad_idx=PAD_ID),
         forward=lambda m, b: m(b["src_ids"], b["tgt_input_ids"]),
         lr=5e-4, betas=(0.9, 0.98), clip=None, warmup=2000, dropout=0.3,
         schedule=lambda a: (lambda step: min((step + 1) / a.warmup, (a.warmup / (step + 1)) ** 0.5)),  # linear warmup, then 1/sqrt(step)
@@ -112,10 +113,10 @@ def rng_state():
 
 
 def set_rng_state(s):
-    torch.set_rng_state(s["torch"])
+    torch.set_rng_state(s["torch"].cpu())
     random.setstate(s["python"])
     if s["cuda"] is not None and torch.cuda.is_available():
-        torch.cuda.set_rng_state_all(s["cuda"])
+        torch.cuda.set_rng_state_all([state.cpu() for state in s["cuda"]])
 
 
 def parse_args():
@@ -129,6 +130,7 @@ def parse_args():
     p.add_argument("--lr", type=float, default=None, help="peak lr (default from Table 1)")
     p.add_argument("--warmup", type=int, default=None, help="warmup steps (Transformer only)")
     p.add_argument("--dropout", type=float, default=None)
+    p.add_argument("--n-layers", type=int, default=None, help="encoder and decoder layers (Transformer only, default 3, e.g. 2 for ablation A2)")
     p.add_argument("--label-smoothing", type=float, default=0.1)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--device", default="auto", help="auto | cpu | cuda")
@@ -149,10 +151,15 @@ def main():
         a.epochs, a.max_train_batches, a.max_val_batches = 2, a.max_train_batches or 2, a.max_val_batches or 1
         a.batch_size, a.log_every = min(a.batch_size, 8), 1
         a.device = "cpu" if a.device == "auto" else a.device
+    if a.model == "lstm" and a.n_layers is not None:
+        sys.exit("--n-layers only applies to --model transformer (the LSTM is fixed at 2+2 layers).")
+    if a.model == "transformer" and a.n_layers is None:
+        a.n_layers = 3
     for k in ("lr", "warmup", "dropout"):
         if getattr(a, k) is None:
             setattr(a, k, spec[k])
-    a.name = a.name or (f"dryrun_{a.model}" if a.dry_run else a.model)
+    default_name = a.model if a.n_layers in (None, 3) else f"{a.model}_{a.n_layers}layer"   # never reuses the main run's folder
+    a.name = a.name or (f"dryrun_{default_name}" if a.dry_run else default_name)
     device = torch.device("cuda" if a.device == "auto" and torch.cuda.is_available() else "cpu" if a.device == "auto" else a.device)
     amp = device.type == "cuda" and not a.no_amp
 
