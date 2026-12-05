@@ -28,7 +28,7 @@ from src.models.transformer import Transformer
 # ---- the only model-specific parts: constructor, forward call, optimizer and lr schedule (Table 1) ----
 SPECS = {
     "lstm": dict(
-        build=lambda a: Seq2SeqLSTM(dropout=a.dropout),
+        build=lambda a: Seq2SeqLSTM(dropout=a.dropout, attention=not getattr(a, "no_attention", False)),  # getattr: older checkpoints
         forward=lambda m, b: m(b["src_ids"], b["src_lengths"], b["src_padding_mask"], b["tgt_input_ids"]),
         lr=1e-3, betas=(0.9, 0.999), clip=1.0, warmup=0, dropout=0.3,
         schedule=lambda a: (lambda step: 1.0),                                   # constant lr
@@ -131,6 +131,7 @@ def parse_args():
     p.add_argument("--warmup", type=int, default=None, help="warmup steps (Transformer only)")
     p.add_argument("--dropout", type=float, default=None)
     p.add_argument("--n-layers", type=int, default=None, help="encoder and decoder layers (Transformer only, default 3, e.g. 2 for ablation A2)")
+    p.add_argument("--no-attention", action="store_true", help="LSTM only: remove Luong attention and input feeding (ablation A3)")
     p.add_argument("--label-smoothing", type=float, default=0.1)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--device", default="auto", help="auto | cpu | cuda")
@@ -153,12 +154,16 @@ def main():
         a.device = "cpu" if a.device == "auto" else a.device
     if a.model == "lstm" and a.n_layers is not None:
         sys.exit("--n-layers only applies to --model transformer (the LSTM is fixed at 2+2 layers).")
+    if a.model == "transformer" and a.no_attention:
+        sys.exit("--no-attention only applies to --model lstm.")
     if a.model == "transformer" and a.n_layers is None:
         a.n_layers = 3
     for k in ("lr", "warmup", "dropout"):
         if getattr(a, k) is None:
             setattr(a, k, spec[k])
     default_name = a.model if a.n_layers in (None, 3) else f"{a.model}_{a.n_layers}layer"   # never reuses the main run's folder
+    if a.no_attention:
+        default_name += "_noattn"
     a.name = a.name or (f"dryrun_{default_name}" if a.dry_run else default_name)
     device = torch.device("cuda" if a.device == "auto" and torch.cuda.is_available() else "cpu" if a.device == "auto" else a.device)
     amp = device.type == "cuda" and not a.no_amp

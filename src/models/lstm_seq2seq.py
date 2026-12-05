@@ -110,14 +110,17 @@ class LuongGeneralAttention(nn.Module):
 class Decoder(nn.Module):
     """Luong input feeding: feed previous attentional vector, not raw context."""
 
-    def __init__(self, embedding: nn.Embedding, dropout: float = 0.3):
+    def __init__(self, embedding: nn.Embedding, dropout: float = 0.3, attention: bool = True):
         super().__init__()
         self.embedding = embedding
         self.dropout = nn.Dropout(dropout)
-        self.lstm = nn.LSTM(EMBEDDING_DIM + HIDDEN_DIM, HIDDEN_DIM, NUM_LAYERS,
+        # attention=False (ablation A3) removes the attention context AND input feeding: the LSTM only sees the
+        # embedded previous token, and the source reaches the decoder solely through the bridge-initialised h/c.
+        # `combine` stays (as a 512->512 tanh layer), so the output head differs only by the missing context.
+        self.lstm = nn.LSTM(EMBEDDING_DIM + (HIDDEN_DIM if attention else 0), HIDDEN_DIM, NUM_LAYERS,
                             batch_first=True, dropout=dropout)
-        self.attention = LuongGeneralAttention()
-        self.combine = nn.Linear(HIDDEN_DIM + ENCODER_DIM, HIDDEN_DIM)
+        self.attention = LuongGeneralAttention() if attention else None
+        self.combine = nn.Linear(HIDDEN_DIM + (ENCODER_DIM if attention else 0), HIDDEN_DIM)
         self.output_projection = nn.Linear(EMBEDDING_DIM, embedding.num_embeddings)
         # Tie the actual Parameter; this is separate from encoder/decoder sharing.
         self.output_projection.weight = self.embedding.weight
@@ -129,25 +132,31 @@ class Decoder(nn.Module):
         if state.input_feed.shape != (batch, HIDDEN_DIM):
             raise ValueError("input feeding state must be [B,512]")
         embedded = self.dropout(self.embedding(token))
-        decoder_input = torch.cat((embedded, state.input_feed), dim=-1).unsqueeze(1)
+        feeding = self.attention is not None                  # input feeding exists only together with attention
+        decoder_input = (torch.cat((embedded, state.input_feed), dim=-1) if feeding else embedded).unsqueeze(1)
         output, (hidden, cell) = self.lstm(decoder_input, (state.hidden, state.cell))
         query = output[:, 0, :]
-        context, weights = self.attention(query, state.memory, state.mask)
-        attentional = torch.tanh(self.combine(torch.cat((query, context), dim=-1)))
+        if self.attention is None:
+            weights, features = None, query                  # no attention: decode_step returns None as the weights
+        else:
+            context, weights = self.attention(query, state.memory, state.mask)
+            features = torch.cat((query, context), dim=-1)
+        attentional = torch.tanh(self.combine(features))
         logits = self.output_projection(self.dropout(attentional))
-        new_state = DecoderState(hidden, cell, attentional, state.memory, state.mask)
+        new_state = DecoderState(hidden, cell, attentional if feeding else state.input_feed, state.memory, state.mask)
         return logits, new_state, weights
 
 
 class Seq2SeqLSTM(nn.Module):
     """Shared EN/VI embedding, tied output, 100% teacher forcing in forward."""
 
-    def __init__(self, dropout: float = 0.3):
+    def __init__(self, dropout: float = 0.3, attention: bool = True):
         super().__init__()
+        self.has_attention = attention
         self.embedding = nn.Embedding(VOCAB_SIZE, EMBEDDING_DIM, padding_idx=PAD_ID)
         self.encoder = Encoder(self.embedding, dropout)
         self.bridge = Bridge()
-        self.decoder = Decoder(self.embedding, dropout)
+        self.decoder = Decoder(self.embedding, dropout, attention)
 
     def encode(self, src_ids: Tensor, src_lengths: Tensor, src_padding_mask: Tensor):
         if (src_padding_mask.dtype != torch.bool or src_padding_mask.shape != src_ids.shape
@@ -187,6 +196,8 @@ class Seq2SeqLSTM(nn.Module):
         if (tgt_input_ids.ndim != 2 or tgt_input_ids.dtype != torch.long
                 or tgt_input_ids.shape[0] != src_ids.shape[0] or tgt_input_ids.shape[1] == 0):
             raise ValueError("target input must be nonempty int64 [B,T]")
+        if return_attention and not self.has_attention:
+            raise ValueError("return_attention=True needs a model built with attention=True")
         state = self.init_decoder_state(self.encode(src_ids, src_lengths, src_padding_mask))
         logits, attentions = [], []
         for token in tgt_input_ids.unbind(dim=1):
