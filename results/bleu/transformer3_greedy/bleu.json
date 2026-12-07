@@ -1,0 +1,68 @@
+{
+  "overall": {
+    "bleu": 27.3332,
+    "num_sentences": 1268,
+    "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0"
+  },
+  "by_length": {
+    "le_10": {
+      "bleu": 28.3699,
+      "num_sentences": 406,
+      "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0"
+    },
+    "11_20": {
+      "bleu": 28.3935,
+      "num_sentences": 443,
+      "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0"
+    },
+    "21_30": {
+      "bleu": 27.0212,
+      "num_sentences": 247,
+      "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0"
+    },
+    "gt_30": {
+      "bleu": 26.1953,
+      "num_sentences": 172,
+      "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0"
+    }
+  },
+  "metadata": {
+    "model": "transformer",
+    "checkpoint": "/content/drive/MyDrive/en-vi-translation/checkpoints/transformer_3layer.pt",
+    "checkpoint_epoch": 30,
+    "checkpoint_args": {
+      "model": "transformer",
+      "out": "/content/drive/MyDrive/en-vi-translation/checkpoints",
+      "name": "transformer",
+      "epochs": 30,
+      "patience": 5,
+      "batch_size": 64,
+      "lr": 0.0005,
+      "warmup": 2000,
+      "dropout": 0.3,
+      "label_smoothing": 0.1,
+      "seed": 42,
+      "device": "auto",
+      "no_amp": false,
+      "resume": true,
+      "log_every": 200,
+      "max_train_batches": null,
+      "max_val_batches": null,
+      "dry_run": false
+    },
+    "split": "test",
+    "method": "greedy",
+    "beam_size": 1,
+    "length_alpha": 1.0,
+    "max_length": null,
+    "max_samples": null,
+    "device": "cuda",
+    "num_predictions": 1268,
+    "finished_count": 1268,
+    "unfinished_count": 0,
+    "empty_predictions": 0,
+    "decoding_time_seconds": 19.5123,
+    "sentences_per_second": 64.9846,
+    "smoke_test": false
+  }
+}
