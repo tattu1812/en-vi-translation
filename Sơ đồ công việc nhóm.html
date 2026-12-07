@@ -122,8 +122,8 @@ svg#edges.hl path.edge.on { opacity: 1; }
     <div class="table">
       <div class="head">
         <div class="l0"><b>Nguyễn Tất Tú</b><small>Dữ liệu, tokenizer, DataLoader, BLEU</small></div>
-        <div class="l1"><b>Nguyễn Văn Trung</b><small>Seq2Seq LSTM Attention, beam search, demo</small></div>
-        <div class="l2"><b>Dương Hoàng Đức</b><small>Transformer, huấn luyện, theo dõi tiến độ</small></div>
+        <div class="l1"><b>Nguyễn Văn Trung</b><small>LSTM Attention, beam search, so sánh, attention map, demo</small></div>
+        <div class="l2"><b>Dương Hoàng Đức</b><small>Transformer, huấn luyện, ablation, theo dõi tiến độ</small></div>
       </div>
       <div id="board">
         <div class="lanebg"><div class="l0"></div><div class="l1"></div><div class="l2"></div></div>
@@ -142,7 +142,7 @@ svg#edges.hl path.edge.on { opacity: 1; }
 
 <script>
 (function () {
-  var UNIT = 100, PADT = 16, END_V = 12.5, KEY = 'sdcv-nhom1-v2';
+  var UNIT = 100, PADT = 16, END_V = 13.4, KEY = 'sdcv-nhom1-v2';
   function D() { return Array.prototype.join.call(arguments, '\n'); }
   var nodes = [
     // lane 0: Tú
@@ -153,49 +153,50 @@ svg#edges.hl path.edge.on { opacity: 1; }
     { id: 'T4', lane: 0, v: 3.8, label: 'Viết DataLoader', desc: D('Gom batch và padding', 'Chốt định dạng batch cho cả nhóm') },
     { id: 'T5', lane: 0, v: 4.35, label: 'Cài đặt hàm BLEU', desc: D('Tính SacreBLEU', 'Tách BLEU theo nhóm độ dài câu') },
     { id: 'T8', lane: 0, v: 5.3, kind: 'opt', label: 'So sánh tokenizer', desc: 'Phần mở rộng: so sánh BPE, SentencePiece và mức từ.' },
-    { id: 'T6', lane: 0, v: 8.2, label: 'Chạy BLEU các mô hình', desc: D('Sinh bản dịch tập test cho mọi mô hình và biến thể', 'Tính BLEU cho từng bản dịch') },
-    { id: 'T7', lane: 0, v: 10.3, label: 'Phân tích lỗi dịch', desc: D('Chọn khoảng 50 câu test', 'Phân loại lỗi (cả nhóm cùng làm)') },
-    { id: 'T9', lane: 0, v: 11.3, label: 'Viết báo cáo cuối kỳ', desc: D('Tú chịu trách nhiệm chính và tổng hợp', 'Trung và Đức viết phần của mình') },
+    { id: 'T6', lane: 0, v: 8.7, label: 'Chạy BLEU các mô hình', desc: D('Sinh bản dịch tập test cho mọi mô hình và biến thể', 'Tính BLEU cho từng bản dịch') },
+    { id: 'T7', lane: 0, v: 11.4, label: 'Phân tích lỗi dịch', desc: D('Chọn khoảng 50 câu test', 'Phân loại lỗi (cả nhóm cùng làm)') },
+    { id: 'T9', lane: 0, v: 12.3, label: 'Viết báo cáo cuối kỳ', desc: D('Tú chịu trách nhiệm chính và tổng hợp', 'Trung và Đức viết phần của mình') },
     { id: 'eT', lane: 0, v: END_V, kind: 'end', label: 'End' },
     // lane 1: Trung
     { id: 'sM', lane: 1, v: 0, kind: 'start', label: 'Start' },
     { id: 'M1', lane: 1, v: 1, label: 'Thiết kế mô hình LSTM', desc: 'Chốt cấu trúc mô hình trước khi cài đặt.' },
-    { id: 'M2', lane: 1, v: 2, label: 'Cài đặt LSTM Attention', desc: D('Cài encoder, decoder và attention', 'Kiểm tra chạy được trên dữ liệu giả') },
+    { id: 'M2', lane: 1, v: 5.1, label: 'Cài đặt LSTM Attention', desc: D('Cài encoder, decoder và attention', 'Kiểm tra chạy được trên dữ liệu giả') },
     { id: 'M3', lane: 1, v: 2.5, label: 'Cài đặt beam search', desc: D('Greedy và beam search dùng chung cho cả hai mô hình', 'Chốt giao diện step cho Đức') },
-    { id: 'M4', lane: 1, v: 4.7, label: 'Huấn luyện mô hình LSTM', desc: 'Chạy thử trên tập nhỏ rồi huấn luyện đầy đủ.' },
-    { id: 'A3', lane: 1, v: 7.2, label: 'Chạy ablation A3', desc: 'Huấn luyện LSTM không Attention để so sánh.' },
-    { id: 'A1', lane: 1, v: 6.4, label: 'Chạy ablation A1', desc: 'So sánh greedy và beam search trên cả hai mô hình.' },
-    { id: 'M7', lane: 1, v: 9, label: 'Vẽ attention map LSTM', desc: 'Vẽ attention của vài câu minh họa.' },
-    { id: 'M8', lane: 1, v: 10.8, label: 'Xây dựng demo dịch', desc: '' },
+    { id: 'M4', lane: 2, v: 5.9, label: 'Huấn luyện mô hình LSTM', desc: 'Chạy thử trên tập nhỏ rồi huấn luyện đầy đủ.' },
+    { id: 'A3', lane: 2, v: 7.7, label: 'Chạy ablation A3', desc: 'Huấn luyện LSTM không Attention để so sánh.' },
+    { id: 'A1', lane: 1, v: 6.5, label: 'Chạy ablation A1', desc: 'So sánh greedy và beam search trên cả hai mô hình.' },
+    { id: 'M7', lane: 1, v: 10.2, label: 'Vẽ attention map LSTM', desc: 'Vẽ attention của vài câu minh họa.' },
+    { id: 'M8', lane: 1, v: 11.5, label: 'Xây dựng demo dịch', desc: '' },
     { id: 'eM', lane: 1, v: END_V, kind: 'end', label: 'End' },
     // lane 2: Đức
     { id: 'sD', lane: 2, v: 0, kind: 'start', label: 'Start' },
     { id: 'D2', lane: 2, v: 2, label: 'Cài đặt Transformer', desc: D('Cài các thành phần theo bài báo gốc', 'Kiểm tra chạy được trên dữ liệu giả') },
     { id: 'D4', lane: 2, v: 3, label: 'Tích hợp beam search', desc: 'Cài hàm step để beam search dùng chung chạy được với Transformer.' },
     { id: 'D3', lane: 2, v: 3.5, label: 'Viết vòng huấn luyện', desc: D('Vòng huấn luyện dùng chung cho cả hai mô hình', 'Lưu checkpoint và ghi log') },
-    { id: 'D5', lane: 2, v: 5.4, label: 'Huấn luyện Transformer', desc: 'Chạy thử trên tập nhỏ rồi huấn luyện đầy đủ.' },
-    { id: 'A2', lane: 2, v: 6, label: 'Chạy ablation A2', desc: 'Huấn luyện Transformer 2 lớp để so với bản 3 lớp.' },
-    { id: 'D10', lane: 2, v: 7.2, kind: 'opt', label: 'Fine-tune mô hình mốc', desc: 'Phần mở rộng: EnViT5 hoặc mBART làm mốc tham chiếu.' },
-    { id: 'D7', lane: 2, v: 8.9, label: 'So sánh hai mô hình', desc: D('Tổng hợp BLEU, số tham số, thời gian', 'So sánh BLEU theo nhóm độ dài câu') },
-    { id: 'D8', lane: 2, v: 9.6, label: 'Vẽ attention map Transformer', desc: 'Vẽ cross-attention của vài câu minh họa.' },
+    { id: 'D5', lane: 2, v: 4.5, label: 'Huấn luyện Transformer', desc: 'Chạy thử trên tập nhỏ rồi huấn luyện đầy đủ.' },
+    { id: 'A2', lane: 2, v: 7, label: 'Chạy ablation A2', desc: 'Huấn luyện Transformer 2 lớp để so với bản 3 lớp.' },
+    { id: 'D10', lane: 2, v: 8.4, kind: 'opt', label: 'Fine-tune mô hình mốc', desc: 'Phần mở rộng: EnViT5 hoặc mBART làm mốc tham chiếu.' },
+    { id: 'D7', lane: 1, v: 9.4, label: 'So sánh hai mô hình', desc: D('Tổng hợp BLEU, số tham số, thời gian', 'So sánh BLEU theo nhóm độ dài câu') },
+    { id: 'D8', lane: 1, v: 10.8, label: 'Vẽ attention map Transformer', desc: 'Vẽ cross-attention của vài câu minh họa.' },
     { id: 'eD', lane: 2, v: END_V, kind: 'end', label: 'End' }
   ];
   var edges = [];
   function chain(ids, kind) { for (var i = 0; i < ids.length - 1; i++) edges.push({ from: ids[i], to: ids[i + 1], kind: kind || 'seq' }); }
   // trình tự trong lane (T5 -> T6 và D6 -> D7 đi thẳng, bỏ qua bubble tùy chọn)
   chain(['sT', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T9', 'eT']);
-  chain(['sM', 'M1', 'M2', 'M3', 'M4', 'A1', 'A3', 'M7', 'M8', 'eM']);
-  chain(['sD', 'D2', 'D4', 'D3', 'D5', 'A2', 'D7', 'D8', 'eD']);
+  chain(['sM', 'M1', 'M3', 'M2', 'A1', 'D7', 'M7', 'D8', 'M8', 'eM']);
+  chain(['sD', 'D2', 'D4', 'D3', 'D5', 'M4', 'A2', 'A3', 'eD']);
   // nhánh tùy chọn
   chain(['T5', 'T8', 'T6'], 'opt');
-  edges[edges.length - 1].mv = 7.8; // đường T8 -> T6 đi ngang ở mức này để không trùng các đường khác
-  chain(['A2', 'D10', 'D7'], 'opt');
+  edges[edges.length - 1].mv = 8.3; // đường T8 -> T6 đi ngang ở mức này để không trùng các đường khác
+  chain(['A3', 'D10'], 'opt');
+  edges.push({ from: 'D10', to: 'D7', kind: 'cross', opt: true });
   // phụ thuộc sang lane khác: bubble nguồn nằm giữa hai bubble liên tiếp của người nhận
-  [['T4', 'M4'], ['T4', 'D5'], ['M3', 'D4'], ['D3', 'M4'], ['D5', 'A1'],
+  [['T4', 'D5'], ['M3', 'D4'], ['M2', 'M4'], ['M4', 'A1'],
    ['A1', 'T6'], ['A2', 'T6'], ['A3', 'T6'], ['T6', 'D7'], ['M7', 'T7'], ['D8', 'T7']
   ].forEach(function (p) { edges.push({ from: p[0], to: p[1], kind: 'cross' }); });
   // báo cáo cuối kỳ là việc chung: Trung và Đức nối vào bubble của Tú từ cạnh phải
-  [['M8', 'T9'], ['D8', 'T9']].forEach(function (p) { edges.push({ from: p[0], to: p[1], kind: 'join' }); });
+  [['M8', 'T9'], ['A3', 'T9']].forEach(function (p) { edges.push({ from: p[0], to: p[1], kind: 'join' }); });
 
   var board = document.getElementById('board');
   var svg = document.getElementById('edges');
@@ -253,7 +254,7 @@ svg#edges.hl path.edge.on { opacity: 1; }
   edges.forEach(function (e) {
     var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     var lane = byId[e.from].lane;
-    p.setAttribute('class', 'edge l' + lane + (e.kind === 'cross' || e.kind === 'join' ? ' cross' : '') + (e.kind === 'opt' ? ' opt' : ''));
+    p.setAttribute('class', 'edge l' + lane + (e.kind === 'cross' || e.kind === 'join' ? ' cross' : '') + (e.kind === 'opt' || e.opt ? ' opt' : ''));
     p.setAttribute('marker-end', 'url(#arr' + lane + ')');
     svg.appendChild(p);
     e.el = p;
