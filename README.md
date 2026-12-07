@@ -270,3 +270,139 @@ Cần bảo đảm logits và target được reshape đúng kích thước khi 
 - Nếu muốn thay đổi DataLoader, tạo nhánh riêng và thông báo cho cả nhóm.
 - File `local_artifacts/` không cần thiết khi sử dụng bản dữ liệu dùng chung trên GitHub.
 
+
+## 10. Đánh giá mô hình từ checkpoint
+
+Pipeline `src/evaluate.py` sử dụng chung cho các mô hình:
+
+- BiLSTM + Luong Attention.
+- BiLSTM không Attention (ablation).
+- Transformer 3 layers.
+- Transformer 2 layers (ablation).
+
+Kiến trúc mô hình được khôi phục tự động từ cấu hình
+lưu trong checkpoint, sử dụng cùng DataLoader và
+SentencePiece BPE V3.
+
+### 10.1. Đánh giá bằng Greedy Search
+
+```bash
+python -m src.evaluate \
+  --checkpoint checkpoints/lstm/best.pt \
+  --method greedy \
+  --split test \
+  --output-dir results/bleu/lstm_greedy
+```
+
+### 10.2. Đánh giá bằng Beam Search
+
+```bash
+python -m src.evaluate \
+  --checkpoint checkpoints/lstm/best.pt \
+  --method beam \
+  --beam-size 5 \
+  --split test \
+  --output-dir results/bleu/lstm_beam
+```
+
+### 10.3. Đánh giá Transformer
+
+```bash
+python -m src.evaluate \
+  --checkpoint checkpoints/transformer/best.pt \
+  --method beam \
+  --beam-size 5 \
+  --split test \
+  --output-dir results/bleu/transformer_beam
+```
+
+Đối với các mô hình ablation, thay đường dẫn checkpoint
+và thư mục kết quả tương ứng.
+
+### 10.4. Cấu hình đánh giá chính thức
+
+| Thành phần | Cấu hình |
+|---|---|
+| Dataset | IWSLT15 V3 |
+| Test set | 1268 cặp câu |
+| Tokenizer | SentencePiece BPE V3 |
+| Vocabulary size | 8000 |
+| Metric | Corpus BLEU |
+| SacreBLEU | 2.6.0 |
+| BLEU tokenizer | 13a |
+| Case | Mixed |
+| Smoothing | exp |
+| Effective order | False |
+| Beam size | 5 |
+| Length alpha | 1.0 |
+| Max decoding length | Source token length + 50 |
+
+SacreBLEU signature:
+
+`nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0`
+
+BLEU được tính trên văn bản tiếng Việt sau khi
+SentencePiece decode, không tính trực tiếp trên token IDs.
+
+Checkpoint phải được huấn luyện bằng tokenizer V3.
+Không sử dụng tập test để lựa chọn siêu tham số.
+
+### 10.5. Kết quả đầu ra
+
+Mỗi lần đánh giá tạo hai file:
+
+- `predictions.vi`: bản dịch theo đúng thứ tự tập dữ liệu.
+- `bleu.json`: kết quả BLEU và metadata đánh giá.
+
+Báo cáo JSON bao gồm:
+
+- Corpus BLEU trên toàn bộ tập đánh giá.
+- BLEU theo nhóm độ dài câu nguồn.
+- SacreBLEU signature.
+- Cấu hình mô hình và checkpoint.
+- Phương pháp decoding và beam size.
+- Số câu sinh được EOS.
+- Số bản dịch rỗng.
+- Thời gian và tốc độ decoding.
+
+Các nhóm độ dài trên test V3:
+
+| Độ dài câu nguồn | Số câu |
+|---|---:|
+| <= 10 | 406 |
+| 11-20 | 443 |
+| 21-30 | 247 |
+| > 30 | 172 |
+| Tổng | 1268 |
+
+Độ dài câu dùng để phân nhóm được tính theo số đơn vị
+phân tách bằng khoảng trắng, không phải số subword token.
+
+### 10.6. Kiểm thử
+
+```bash
+python -m tests.test_bleu
+python -m tests.test_evaluate
+```
+
+Kiểm thử perfect match:
+
+```bash
+python -m src.evaluation.bleu \
+  --predictions src/data/processed/test.vi \
+  --output local_artifacts/bleu_check/perfect_match.json
+```
+
+Kết quả kiểm thử:
+
+- BLEU unit tests: 8/8 PASS.
+- Evaluation unit tests: 6/6 PASS.
+- Model smoke tests: 6/6 PASS.
+- Perfect-match Corpus BLEU: 100.0 trên 1268 câu.
+- Regression tests: PASS.
+
+Kết quả perfect match và checkpoint ngẫu nhiên chỉ dùng
+để kiểm thử pipeline, không phản ánh chất lượng dịch.
+
+Các kết quả có `smoke_test=true` không được sử dụng
+làm kết quả thực nghiệm chính thức.

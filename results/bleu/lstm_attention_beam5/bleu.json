@@ -1,0 +1,70 @@
+{
+  "overall": {
+    "bleu": 29.4322,
+    "num_sentences": 1268,
+    "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0"
+  },
+  "by_length": {
+    "le_10": {
+      "bleu": 30.7375,
+      "num_sentences": 406,
+      "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0"
+    },
+    "11_20": {
+      "bleu": 30.4489,
+      "num_sentences": 443,
+      "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0"
+    },
+    "21_30": {
+      "bleu": 29.5868,
+      "num_sentences": 247,
+      "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0"
+    },
+    "gt_30": {
+      "bleu": 27.8355,
+      "num_sentences": 172,
+      "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0"
+    }
+  },
+  "metadata": {
+    "model": "lstm",
+    "checkpoint": "/content/drive/MyDrive/en-vi-translation/checkpoints/lstm_attention.pt",
+    "checkpoint_epoch": 29,
+    "checkpoint_args": {
+      "model": "lstm",
+      "out": "/content/drive/MyDrive/en-vi-translation/checkpoints",
+      "name": "lstm",
+      "epochs": 30,
+      "patience": 5,
+      "batch_size": 64,
+      "lr": 0.001,
+      "warmup": 0,
+      "dropout": 0.3,
+      "n_layers": null,
+      "no_attention": false,
+      "label_smoothing": 0.1,
+      "seed": 42,
+      "device": "auto",
+      "no_amp": false,
+      "resume": true,
+      "log_every": 200,
+      "max_train_batches": null,
+      "max_val_batches": null,
+      "dry_run": false
+    },
+    "split": "test",
+    "method": "beam",
+    "beam_size": 5,
+    "length_alpha": 1.0,
+    "max_length": null,
+    "max_samples": null,
+    "device": "cuda",
+    "num_predictions": 1268,
+    "finished_count": 1268,
+    "unfinished_count": 0,
+    "empty_predictions": 0,
+    "decoding_time_seconds": 184.8944,
+    "sentences_per_second": 6.858,
+    "smoke_test": false
+  }
+}
