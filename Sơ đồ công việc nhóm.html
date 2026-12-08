@@ -121,9 +121,9 @@ svg#edges.hl path.edge.on { opacity: 1; }
   <div class="wrap">
     <div class="table">
       <div class="head">
-        <div class="l0"><b>Nguyễn Tất Tú</b><small>Dữ liệu, tokenizer, DataLoader, BLEU</small></div>
-        <div class="l1"><b>Nguyễn Văn Trung</b><small>LSTM Attention, beam search, so sánh, attention map, demo</small></div>
-        <div class="l2"><b>Dương Hoàng Đức</b><small>Transformer, huấn luyện, ablation, theo dõi tiến độ</small></div>
+        <div class="l0"><b>Nguyễn Tất Tú</b><small>Dữ liệu, tokenizer, DataLoader, BLEU, slide</small></div>
+        <div class="l1"><b>Nguyễn Văn Trung</b><small>LSTM Attention, beam search, so sánh, attention map, báo cáo</small></div>
+        <div class="l2"><b>Dương Hoàng Đức</b><small>Transformer, huấn luyện, ablation, demo, theo dõi tiến độ</small></div>
       </div>
       <div id="board">
         <div class="lanebg"><div class="l0"></div><div class="l1"></div><div class="l2"></div></div>
@@ -142,7 +142,7 @@ svg#edges.hl path.edge.on { opacity: 1; }
 
 <script>
 (function () {
-  var UNIT = 100, PADT = 16, END_V = 13.4, KEY = 'sdcv-nhom1-v2';
+  var UNIT = 100, PADT = 16, END_V = 13.8, KEY = 'sdcv-nhom1-v2';
   function D() { return Array.prototype.join.call(arguments, '\n'); }
   var nodes = [
     // lane 0: Tú
@@ -154,8 +154,9 @@ svg#edges.hl path.edge.on { opacity: 1; }
     { id: 'T5', lane: 0, v: 4.35, label: 'Cài đặt hàm BLEU', desc: D('Tính SacreBLEU', 'Tách BLEU theo nhóm độ dài câu') },
     { id: 'T8', lane: 0, v: 5.3, kind: 'opt', label: 'So sánh tokenizer', desc: 'Phần mở rộng: so sánh BPE, SentencePiece và mức từ.' },
     { id: 'T6', lane: 0, v: 8.7, label: 'Chạy BLEU các mô hình', desc: D('Sinh bản dịch tập test cho mọi mô hình và biến thể', 'Tính BLEU cho từng bản dịch') },
-    { id: 'T7', lane: 0, v: 11.4, label: 'Phân tích lỗi dịch', desc: D('Chọn khoảng 50 câu test', 'Phân loại lỗi (cả nhóm cùng làm)') },
-    { id: 'T9', lane: 0, v: 12.3, label: 'Viết báo cáo cuối kỳ', desc: D('Tú chịu trách nhiệm chính và tổng hợp', 'Trung và Đức viết phần của mình') },
+    { id: 'S1', lane: 0, v: 11.4, label: 'Làm slide', desc: 'Tổng hợp kết quả so sánh và attention map lên slide.' },
+    { id: 'T7', lane: 0, v: 12.1, label: 'Phân tích lỗi dịch', desc: D('Chọn khoảng 50 câu test', 'Phân loại lỗi (cả nhóm cùng làm)') },
+    { id: 'T9', lane: 1, v: 12.8, label: 'Viết báo cáo cuối kỳ', desc: D('Trung chịu trách nhiệm chính và tổng hợp', 'Tú và Đức viết phần của mình') },
     { id: 'eT', lane: 0, v: END_V, kind: 'end', label: 'End' },
     // lane 1: Trung
     { id: 'sM', lane: 1, v: 0, kind: 'start', label: 'Start' },
@@ -166,7 +167,7 @@ svg#edges.hl path.edge.on { opacity: 1; }
     { id: 'A3', lane: 2, v: 7.7, label: 'Chạy ablation A3', desc: 'Huấn luyện LSTM không Attention để so sánh.' },
     { id: 'A1', lane: 1, v: 6.5, label: 'Chạy ablation A1', desc: 'So sánh greedy và beam search trên cả hai mô hình.' },
     { id: 'M7', lane: 1, v: 10.2, label: 'Vẽ attention map LSTM', desc: 'Vẽ attention của vài câu minh họa.' },
-    { id: 'M8', lane: 1, v: 11.5, label: 'Xây dựng demo dịch', desc: '' },
+    { id: 'M8', lane: 2, v: 11.6, label: 'Xây dựng demo dịch', desc: '' },
     { id: 'eM', lane: 1, v: END_V, kind: 'end', label: 'End' },
     // lane 2: Đức
     { id: 'sD', lane: 2, v: 0, kind: 'start', label: 'Start' },
@@ -183,9 +184,9 @@ svg#edges.hl path.edge.on { opacity: 1; }
   var edges = [];
   function chain(ids, kind) { for (var i = 0; i < ids.length - 1; i++) edges.push({ from: ids[i], to: ids[i + 1], kind: kind || 'seq' }); }
   // trình tự trong lane (T5 -> T6 và D6 -> D7 đi thẳng, bỏ qua bubble tùy chọn)
-  chain(['sT', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T9', 'eT']);
-  chain(['sM', 'M1', 'M3', 'M2', 'A1', 'D7', 'M7', 'D8', 'M8', 'eM']);
-  chain(['sD', 'D2', 'D4', 'D3', 'D5', 'M4', 'A2', 'A3', 'eD']);
+  chain(['sT', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'S1', 'T7', 'eT']);
+  chain(['sM', 'M1', 'M3', 'M2', 'A1', 'D7', 'M7', 'D8', 'T9', 'eM']);
+  chain(['sD', 'D2', 'D4', 'D3', 'D5', 'M4', 'A2', 'A3', 'M8', 'eD']);
   // nhánh tùy chọn
   chain(['T5', 'T8', 'T6'], 'opt');
   edges[edges.length - 1].mv = 8.3; // đường T8 -> T6 đi ngang ở mức này để không trùng các đường khác
@@ -193,10 +194,10 @@ svg#edges.hl path.edge.on { opacity: 1; }
   edges.push({ from: 'D10', to: 'D7', kind: 'cross', opt: true });
   // phụ thuộc sang lane khác: bubble nguồn nằm giữa hai bubble liên tiếp của người nhận
   [['T4', 'D5'], ['M3', 'D4'], ['M2', 'M4'], ['M4', 'A1'],
-   ['A1', 'T6'], ['A2', 'T6'], ['A3', 'T6'], ['T6', 'D7'], ['M7', 'T7'], ['D8', 'T7']
+   ['A1', 'T6'], ['A2', 'T6'], ['A3', 'T6'], ['T6', 'D7'], ['D7', 'S1'], ['M7', 'S1'], ['D8', 'S1']
   ].forEach(function (p) { edges.push({ from: p[0], to: p[1], kind: 'cross' }); });
-  // báo cáo cuối kỳ là việc chung: Trung và Đức nối vào bubble của Tú từ cạnh phải
-  [['M8', 'T9'], ['A3', 'T9']].forEach(function (p) { edges.push({ from: p[0], to: p[1], kind: 'join' }); });
+  // báo cáo cuối kỳ là việc chung: Tú và Đức nối vào bubble của Trung từ cạnh bên
+  [['T7', 'T9'], ['M8', 'T9']].forEach(function (p) { edges.push({ from: p[0], to: p[1], kind: 'join' }); });
 
   var board = document.getElementById('board');
   var svg = document.getElementById('edges');
@@ -213,7 +214,12 @@ svg#edges.hl path.edge.on { opacity: 1; }
   }
   try {
     var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (saved) nodes.forEach(function (n) { var s = saved[n.id]; if (s) { n.label = s.l || n.label; n.desc = s.d; } });
+    // mô tả mặc định cũ đã đổi: nếu trình duyệt còn lưu bản cũ chưa sửa thì dùng bản mới
+    var LEGACY = { T9: D('Tú chịu trách nhiệm chính và tổng hợp', 'Trung và Đức viết phần của mình') };
+    if (saved) nodes.forEach(function (n) {
+      var s = saved[n.id];
+      if (s) { n.label = s.l || n.label; if (s.d !== LEGACY[n.id]) n.desc = s.d; }
+    });
   } catch (e) {}
 
   var pop = document.createElement('div');
@@ -389,7 +395,8 @@ svg#edges.hl path.edge.on { opacity: 1; }
     var s = byId[e.from], t = byId[e.to];
     if (e.kind === 'join') {
       var jx = cx(s) + (e.sdx || 0), jy = s.y + s.h, jm = t.y + t.h / 2 + (e.dy || 0);
-      return [[jx, jy], [jx, jm], [t.x + t.w, jm]];
+      var jex = s.lane < t.lane ? t.x : t.x + t.w;
+      return [[jx, jy], [jx, jm], [jex, jm]];
     }
     var tx = cx(t) + (e.dx || 0), tt = t.y;
     if (e.kind === 'cross') {
