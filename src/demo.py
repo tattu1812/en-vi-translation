@@ -1,8 +1,7 @@
 """Gradio demo: English -> Vietnamese with any trained checkpoint, greedy or beam search, with an attention heatmap.
 
     python -m src.demo --checkpoints-dir checkpoints
-    python -m src.demo --checkpoints-dir /content/drive/MyDrive/en-vi-translation/checkpoints --share     # on Colab
-
+    
 Every <checkpoints-dir>/<run>/best.pt becomes one entry of the model list (the run folder name is the label).
 """
 import argparse
@@ -20,7 +19,26 @@ from matplotlib.figure import Figure
 from src.data.dataloader import BOS_ID, DATA_DIR, EOS_ID, PAD_ID, TOKENIZER_PATH
 from src.decoding.beam_search import beam_search
 from src.decoding.greedy import greedy_decode
-from src.evaluate import decode_tokens, load_model
+from src.train import SPECS
+
+
+# Same logic as load_model / decode_tokens in src/evaluate.py, copied here on purpose: importing src.evaluate also imports
+# src.evaluation.bleu (sacrebleu), which the demo does not need. The demo only needs torch, sentencepiece, gradio and matplotlib.
+def load_model(checkpoint_path, device):
+    ck = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
+    model = SPECS[ck["args"]["model"]]["build"](argparse.Namespace(**ck["args"]))   # args stored in best.pt rebuild the exact architecture
+    model.load_state_dict(ck["model"], strict=True)
+    return model.to(device).eval(), ck
+
+
+def decode_tokens(sp, token_ids):
+    ids = []
+    for t in map(int, token_ids):
+        if t == EOS_ID:
+            break
+        if t not in (PAD_ID, BOS_ID):
+            ids.append(t)
+    return sp.decode(ids).strip()
 
 
 def clean(text):
