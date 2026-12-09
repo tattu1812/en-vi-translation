@@ -1,0 +1,353 @@
+{
+  "source_git_sha": "113cccf8f565adacc0e921e73da7e07bab906c7c",
+  "checkpoint": {
+    "lstm": {
+      "sha256": "c2f9b4e1c385cfef0962d1b0a79c4c89aa9eb0020c2ce458db90ef547d78111f",
+      "epoch": 29,
+      "validation_loss": 2.26466652283694,
+      "parameters": 23267648,
+      "trainable_parameters": 23267648,
+      "size_bytes": 93079926,
+      "strict_load": true,
+      "finite": true
+    },
+    "transformer": {
+      "sha256": "df423866cb83336bc1336dd406d1213c494995472fb4834ebfd609d3f7851d25",
+      "epoch": 30,
+      "validation_loss": 2.25281632530498,
+      "parameters": 19867648,
+      "trainable_parameters": 19867648,
+      "size_bytes": 79514817,
+      "strict_load": true,
+      "finite": true
+    }
+  },
+  "evaluation": {
+    "lstm_greedy": {
+      "overall": {
+        "bleu": 27.9145,
+        "num_sentences": 1268,
+        "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+        "hypothesis_length": 32549,
+        "reference_length": 33717,
+        "length_ratio": 0.9653587211199098,
+        "brevity_penalty": 0.9647518519338782
+      },
+      "stats": {
+        "sentences": 1268,
+        "inference_seconds": 43.08081936199915,
+        "average_seconds_per_sentence": 0.03397540959148198,
+        "sentences_per_second": 29.43305208160644,
+        "generated_tokens_per_second": 812.6818504961539,
+        "generated_tokens_including_eos": 35011,
+        "eos_termination_rate": 1.0,
+        "generated_length": {
+          "min": 3,
+          "max": 117,
+          "mean": 27.611198738170348
+        },
+        "peak_allocated_bytes": 182236160,
+        "peak_reserved_bytes": 287309824,
+        "timing_excludes": [
+          "tokenization",
+          "batch_collation",
+          "detokenization",
+          "model_load",
+          "warmup",
+          "bleu"
+        ],
+        "warmup": "one batch for each configuration; CUDA synchronized before/after timed batches"
+      }
+    },
+    "lstm_beam5": {
+      "overall": {
+        "bleu": 29.4322,
+        "num_sentences": 1268,
+        "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+        "hypothesis_length": 32859,
+        "reference_length": 33717,
+        "length_ratio": 0.9745528961651393,
+        "brevity_penalty": 0.9742263914380487
+      },
+      "stats": {
+        "sentences": 1268,
+        "inference_seconds": 158.78873979099262,
+        "average_seconds_per_sentence": 0.12522771276892164,
+        "sentences_per_second": 7.985452883302799,
+        "generated_tokens_per_second": 222.7173037996873,
+        "generated_tokens_including_eos": 35365,
+        "eos_termination_rate": 1.0,
+        "generated_length": {
+          "min": 4,
+          "max": 113,
+          "mean": 27.8903785488959
+        },
+        "peak_allocated_bytes": 182233600,
+        "peak_reserved_bytes": 291504128,
+        "timing_excludes": [
+          "tokenization",
+          "batch_collation",
+          "detokenization",
+          "model_load",
+          "warmup",
+          "bleu"
+        ],
+        "warmup": "one batch for each configuration; CUDA synchronized before/after timed batches"
+      }
+    },
+    "transformer_greedy": {
+      "overall": {
+        "bleu": 27.3332,
+        "num_sentences": 1268,
+        "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+        "hypothesis_length": 32292,
+        "reference_length": 33717,
+        "length_ratio": 0.9577364534211229,
+        "brevity_penalty": 0.9568309233653065
+      },
+      "stats": {
+        "sentences": 1268,
+        "inference_seconds": 121.14782250699864,
+        "average_seconds_per_sentence": 0.09554244677208094,
+        "sentences_per_second": 10.466552132431008,
+        "generated_tokens_per_second": 285.76658897851854,
+        "generated_tokens_including_eos": 34620,
+        "eos_termination_rate": 1.0,
+        "generated_length": {
+          "min": 4,
+          "max": 107,
+          "mean": 27.302839116719245
+        },
+        "peak_allocated_bytes": 98467840,
+        "peak_reserved_bytes": 125829120,
+        "timing_excludes": [
+          "tokenization",
+          "batch_collation",
+          "detokenization",
+          "model_load",
+          "warmup",
+          "bleu"
+        ],
+        "warmup": "one batch for each configuration; CUDA synchronized before/after timed batches"
+      }
+    },
+    "transformer_beam5": {
+      "overall": {
+        "bleu": 28.0519,
+        "num_sentences": 1268,
+        "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+        "hypothesis_length": 32528,
+        "reference_length": 33717,
+        "length_ratio": 0.9647358899071685,
+        "brevity_penalty": 0.9641068758400815
+      },
+      "stats": {
+        "sentences": 1268,
+        "inference_seconds": 456.7386468680015,
+        "average_seconds_per_sentence": 0.3602039801798119,
+        "sentences_per_second": 2.776204747934227,
+        "generated_tokens_per_second": 76.391608722534,
+        "generated_tokens_including_eos": 34891,
+        "eos_termination_rate": 1.0,
+        "generated_length": {
+          "min": 4,
+          "max": 103,
+          "mean": 27.516561514195583
+        },
+        "peak_allocated_bytes": 154613760,
+        "peak_reserved_bytes": 385875968,
+        "timing_excludes": [
+          "tokenization",
+          "batch_collation",
+          "detokenization",
+          "model_load",
+          "warmup",
+          "bleu"
+        ],
+        "warmup": "one batch for each configuration; CUDA synchronized before/after timed batches"
+      }
+    }
+  },
+  "training": {
+    "lstm": {
+      "epochs": 30,
+      "best_epoch": 29,
+      "best_val_loss": 2.26466652283694,
+      "parameters": 23267648,
+      "time_to_best_s": 30191.65462565422,
+      "total_time_s": 31235.250555992126,
+      "mean_epoch_s": 1041.1733333333334,
+      "training_device": "cuda",
+      "amp": true,
+      "batch_size": 64,
+      "gpu_model": "NOT_VERIFIED",
+      "training_peak_gpu_memory": "NOT_AVAILABLE",
+      "optimizer_lr": 0.001,
+      "dropout": 0.3,
+      "source_files": [
+        "metrics.csv",
+        "run_info.json"
+      ],
+      "training_platform": "Google Colab — TEAM_REPORTED"
+    },
+    "transformer": {
+      "epochs": 30,
+      "best_epoch": 30,
+      "best_val_loss": 2.25281632530498,
+      "parameters": 19867648,
+      "time_to_best_s": 5911.946811914444,
+      "total_time_s": 5911.946811914444,
+      "mean_epoch_s": 197.07,
+      "training_device": "cuda",
+      "amp": true,
+      "batch_size": 64,
+      "gpu_model": "NOT_VERIFIED",
+      "training_peak_gpu_memory": "NOT_AVAILABLE",
+      "optimizer_lr": 0.0005,
+      "dropout": 0.3,
+      "source_files": [
+        "metrics.csv",
+        "run_info.json"
+      ],
+      "training_platform": "Google Colab — TEAM_REPORTED"
+    }
+  },
+  "paired_bootstrap_lstm_minus_transformer": {
+    "method": "paired bootstrap percentile CI on corpus BLEU",
+    "seed": 42,
+    "resamples": 1000,
+    "ci_95_percentile": [
+      0.7932287819274513,
+      1.9649166463815484
+    ],
+    "fraction_delta_le_zero": 0.0,
+    "note": "Tail proportion is not a null-hypothesis p-value."
+  },
+  "selected_sentence_ids": [
+    15,
+    6,
+    3
+  ],
+  "figure_sharing": {
+    "aggregate_figures": "selected figures eligible for repository review",
+    "attention_heatmaps": "FULL_TOKEN_LABELS_PENDING_TEAM_APPROVAL",
+    "raw_attention": "LOCAL_ONLY",
+    "attention_position_only": "REPOSITORY_DELIVERABLE; token-labeled figures remain local"
+  },
+  "training_audit": {
+    "lstm": {
+      "epochs": 30,
+      "best_epoch": 29,
+      "best_epoch_train_loss": 1.86676,
+      "last_train_loss": 1.85425,
+      "last_validation_loss": 2.26807,
+      "best_validation_loss_full_precision": 2.26466652283694,
+      "mean_epoch_time_s_from_rounded_csv": 1041.1733333333334,
+      "median_epoch_time_s_from_rounded_csv": 1042.4499999999998,
+      "sum_rounded_epoch_times_s": 31235.199999999993,
+      "sum_rounded_epoch_times_to_best_s": 30191.599999999995,
+      "run_info_cumulative_epochs_to_best_s": 30191.65462565422,
+      "run_info_cumulative_epochs_total_s": 31235.250555992126,
+      "training_gpu_model": "NOT_VERIFIED",
+      "peak_training_gpu_memory": "NOT_AVAILABLE",
+      "batch_size": 64,
+      "amp": true,
+      "optimizer": "Adam (source implementation)",
+      "learning_rate_initial": 0.001,
+      "warmup_steps": 0,
+      "dropout": 0.3,
+      "label_smoothing": 0.1,
+      "seed": 42,
+      "resumption_enabled": true,
+      "training_platform": "Google Colab — TEAM_REPORTED"
+    },
+    "transformer": {
+      "epochs": 30,
+      "best_epoch": 30,
+      "best_epoch_train_loss": 2.14807,
+      "last_train_loss": 2.14807,
+      "last_validation_loss": 2.25282,
+      "best_validation_loss_full_precision": 2.25281632530498,
+      "mean_epoch_time_s_from_rounded_csv": 197.07,
+      "median_epoch_time_s_from_rounded_csv": 196.05,
+      "sum_rounded_epoch_times_s": 5912.099999999999,
+      "sum_rounded_epoch_times_to_best_s": 5912.099999999999,
+      "run_info_cumulative_epochs_to_best_s": 5911.946811914444,
+      "run_info_cumulative_epochs_total_s": 5911.946811914444,
+      "training_gpu_model": "NOT_VERIFIED",
+      "peak_training_gpu_memory": "NOT_AVAILABLE",
+      "batch_size": 64,
+      "amp": true,
+      "optimizer": "Adam (source implementation)",
+      "learning_rate_initial": 0.0005,
+      "warmup_steps": 2000,
+      "dropout": 0.3,
+      "label_smoothing": 0.1,
+      "seed": 42,
+      "resumption_enabled": true,
+      "training_platform": "Google Colab — TEAM_REPORTED"
+    }
+  },
+  "eos_attention_summary": [
+    {
+      "model": "lstm",
+      "sentence_id": 15,
+      "mean_including_target_eos": 0.5615999147295951,
+      "mean_excluding_target_eos": 0.5511472554583299,
+      "maximum": 0.7602004408836365,
+      "median": 0.5252058804035187,
+      "fraction_steps_eos_argmax": 1.0,
+      "mean_non_eos_source_mass": 0.4384000897407532
+    },
+    {
+      "model": "transformer",
+      "sentence_id": 15,
+      "mean_including_target_eos": 0.018469427099070776,
+      "mean_excluding_target_eos": 0.01949256404693895,
+      "maximum": 0.10874148458242416,
+      "median": 0.0004818578017875552,
+      "fraction_steps_eos_argmax": 0.0,
+      "mean_non_eos_source_mass": 0.9815305471420288
+    },
+    {
+      "model": "lstm",
+      "sentence_id": 6,
+      "mean_including_target_eos": 0.6317988100804781,
+      "mean_excluding_target_eos": 0.6142118341392941,
+      "maximum": 0.9483643770217896,
+      "median": 0.5876712203025818,
+      "fraction_steps_eos_argmax": 1.0,
+      "mean_non_eos_source_mass": 0.36820119619369507
+    },
+    {
+      "model": "transformer",
+      "sentence_id": 6,
+      "mean_including_target_eos": 0.029301362885538158,
+      "mean_excluding_target_eos": 0.03076081611002337,
+      "maximum": 0.35832566022872925,
+      "median": 0.00029307897784747183,
+      "fraction_steps_eos_argmax": 0.0,
+      "mean_non_eos_source_mass": 0.9706986546516418
+    },
+    {
+      "model": "lstm",
+      "sentence_id": 3,
+      "mean_including_target_eos": 0.564180389046669,
+      "mean_excluding_target_eos": 0.5573766968160305,
+      "maximum": 0.9247760772705078,
+      "median": 0.5293961763381958,
+      "fraction_steps_eos_argmax": 0.9814814814814815,
+      "mean_non_eos_source_mass": 0.4358196258544922
+    },
+    {
+      "model": "transformer",
+      "sentence_id": 3,
+      "mean_including_target_eos": 0.006980248319615733,
+      "mean_excluding_target_eos": 0.007114453742557199,
+      "maximum": 0.21484798192977905,
+      "median": 1.684086601017043e-05,
+      "fraction_steps_eos_argmax": 0.0,
+      "mean_non_eos_source_mass": 0.9930197596549988
+    }
+  ]
+}
