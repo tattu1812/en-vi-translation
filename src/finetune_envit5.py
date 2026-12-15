@@ -38,6 +38,29 @@ from src.train import CSV_FIELDS, atomic_save, rng_state, set_rng_state
 SRC_PREFIX, TGT_PREFIX = "en: ", "vi: "
 
 
+def load_tokenizer(name):
+    """AutoTokenizer, with fallbacks: the old EnViT5 repo has only spiece.model + a legacy tokenizer.json, which some transformers versions fail to parse."""
+    errors = []
+    for how in ("auto", "slow", "fast"):
+        try:
+            if how == "auto":
+                tok = AutoTokenizer.from_pretrained(name)
+            elif how == "slow":
+                tok = AutoTokenizer.from_pretrained(name, use_fast=False)
+            else:
+                from transformers import T5TokenizerFast
+                tok = T5TokenizerFast.from_pretrained(name)
+            ids = tok("en: Hello world.")["input_ids"]
+            if ids[-1] != tok.eos_token_id or len(ids) < 4 or "Hello" not in tok.decode(ids, skip_special_tokens=True):
+                raise ValueError(f"tokenizer sanity check failed: {ids}")
+            if how != "auto":
+                print(f"(tokenizer loaded with fallback '{how}'; AutoTokenizer failed: {errors[0]})")
+            return tok
+        except Exception as e:                               # try the next way
+            errors.append(f"{how}: {type(e).__name__}: {str(e)[:200]}")
+    raise RuntimeError("could not load the tokenizer:\n  " + "\n  ".join(errors) + "\nTry: pip install 'transformers<5'")
+
+
 class Pairs(Dataset):
     def __init__(self, split):
         self.en, self.vi = load_lines(DATA_DIR / f"{split}.en"), load_lines(DATA_DIR / f"{split}.vi")
@@ -171,7 +194,7 @@ def save_best(model, tok, path, meta):
 
 def run_predict(a, device, dtype, out_dir):
     ckpt = a.checkpoint or str(out_dir / "best")
-    tok, model = AutoTokenizer.from_pretrained(ckpt), AutoModelForSeq2SeqLM.from_pretrained(ckpt).to(device)
+    tok, model = load_tokenizer(ckpt), AutoModelForSeq2SeqLM.from_pretrained(ckpt).to(device)
     sources, references = load_lines(DATA_DIR / f"{a.predict}.en"), load_lines(DATA_DIR / f"{a.predict}.vi")
     if a.max_samples:
         sources, references = sources[:a.max_samples], references[:a.max_samples]
@@ -251,7 +274,7 @@ def main():
 
     torch.manual_seed(a.seed)
     random.seed(a.seed)
-    tok = AutoTokenizer.from_pretrained(a.model_name)
+    tok = load_tokenizer(a.model_name)
     model = AutoModelForSeq2SeqLM.from_pretrained(a.model_name).to(device)
     n_params = sum(p.numel() for p in model.parameters())
     train_dl = make_loader("train", tok, a.batch_size, a.max_len, shuffle=True)
