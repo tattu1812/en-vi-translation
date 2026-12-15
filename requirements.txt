@@ -3,3 +3,4 @@ sacrebleu==2.6.0
 pandas
 matplotlib
 gradio
+transformers
