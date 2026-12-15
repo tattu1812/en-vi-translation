@@ -1,0 +1,593 @@
+{
+  "annotation_status": "AI-assisted preliminary labels; not independently human-confirmed",
+  "by_length": {
+    "11–20": {
+      "lstm": {
+        "counts": {
+          "fluency": 5,
+          "lexical_choice": 3,
+          "mistranslation": 8,
+          "no_clear_error": 5,
+          "omission": 3,
+          "repetition": 1
+        },
+        "percent_with_error": 70.6,
+        "predictions_with_error": 12
+      },
+      "n": 17,
+      "transformer": {
+        "counts": {
+          "addition": 1,
+          "fluency": 5,
+          "lexical_choice": 3,
+          "mistranslation": 10,
+          "no_clear_error": 3,
+          "omission": 3,
+          "repetition": 2
+        },
+        "percent_with_error": 82.4,
+        "predictions_with_error": 14
+      }
+    },
+    "21–30": {
+      "lstm": {
+        "counts": {
+          "fluency": 4,
+          "lexical_choice": 4,
+          "mistranslation": 5,
+          "omission": 4,
+          "repetition": 1
+        },
+        "percent_with_error": 100.0,
+        "predictions_with_error": 10
+      },
+      "n": 10,
+      "transformer": {
+        "counts": {
+          "fluency": 3,
+          "lexical_choice": 3,
+          "mistranslation": 5,
+          "omission": 5,
+          "word_order_grammar": 1
+        },
+        "percent_with_error": 100.0,
+        "predictions_with_error": 10
+      }
+    },
+    ">30": {
+      "lstm": {
+        "counts": {
+          "lexical_choice": 1,
+          "mistranslation": 5,
+          "named_entities_numbers": 1,
+          "omission": 6
+        },
+        "percent_with_error": 100.0,
+        "predictions_with_error": 7
+      },
+      "n": 7,
+      "transformer": {
+        "counts": {
+          "mistranslation": 6,
+          "named_entities_numbers": 1,
+          "omission": 7,
+          "repetition": 1,
+          "word_order_grammar": 1
+        },
+        "percent_with_error": 100.0,
+        "predictions_with_error": 7
+      }
+    },
+    "≤10": {
+      "lstm": {
+        "counts": {
+          "fluency": 2,
+          "lexical_choice": 3,
+          "mistranslation": 3,
+          "named_entities_numbers": 1,
+          "no_clear_error": 9
+        },
+        "percent_with_error": 43.8,
+        "predictions_with_error": 7
+      },
+      "n": 16,
+      "transformer": {
+        "counts": {
+          "fluency": 3,
+          "lexical_choice": 3,
+          "mistranslation": 4,
+          "named_entities_numbers": 1,
+          "no_clear_error": 8,
+          "repetition": 1
+        },
+        "percent_with_error": 50.0,
+        "predictions_with_error": 8
+      }
+    }
+  },
+  "context_review_count": 17,
+  "context_review_indices": [
+    82,
+    115,
+    299,
+    394,
+    470,
+    580,
+    607,
+    829,
+    865,
+    875,
+    935,
+    1046,
+    1057,
+    1071,
+    1081,
+    1116,
+    1259
+  ],
+  "initial_to_reviewed_changed_by_model": {
+    "lstm": 19,
+    "transformer": 15
+  },
+  "initial_to_reviewed_changed_prediction_labels": 34,
+  "initial_to_reviewed_changed_sentences": 22,
+  "initial_to_reviewed_changes": [
+    {
+      "initial": [
+        "omission"
+      ],
+      "model": "lstm",
+      "reviewed": [
+        "lexical_choice"
+      ],
+      "test_index": 115
+    },
+    {
+      "initial": [
+        "omission"
+      ],
+      "model": "transformer",
+      "reviewed": [
+        "lexical_choice"
+      ],
+      "test_index": 115
+    },
+    {
+      "initial": [
+        "mistranslation",
+        "omission",
+        "word_order_grammar"
+      ],
+      "model": "lstm",
+      "reviewed": [
+        "mistranslation",
+        "omission"
+      ],
+      "test_index": 219
+    },
+    {
+      "initial": [
+        "omission"
+      ],
+      "model": "transformer",
+      "reviewed": [
+        "mistranslation",
+        "omission"
+      ],
+      "test_index": 219
+    },
+    {
+      "initial": [
+        "no_clear_error"
+      ],
+      "model": "lstm",
+      "reviewed": [
+        "lexical_choice"
+      ],
+      "test_index": 228
+    },
+    {
+      "initial": [
+        "no_clear_error"
+      ],
+      "model": "transformer",
+      "reviewed": [
+        "lexical_choice"
+      ],
+      "test_index": 228
+    },
+    {
+      "initial": [
+        "lexical_choice",
+        "mistranslation",
+        "omission"
+      ],
+      "model": "lstm",
+      "reviewed": [
+        "mistranslation",
+        "omission"
+      ],
+      "test_index": 249
+    },
+    {
+      "initial": [
+        "omission"
+      ],
+      "model": "transformer",
+      "reviewed": [
+        "mistranslation",
+        "omission"
+      ],
+      "test_index": 293
+    },
+    {
+      "initial": [
+        "named_entities_numbers"
+      ],
+      "model": "lstm",
+      "reviewed": [
+        "no_clear_error"
+      ],
+      "test_index": 299
+    },
+    {
+      "initial": [
+        "named_entities_numbers"
+      ],
+      "model": "transformer",
+      "reviewed": [
+        "no_clear_error"
+      ],
+      "test_index": 299
+    },
+    {
+      "initial": [
+        "mistranslation",
+        "omission"
+      ],
+      "model": "lstm",
+      "reviewed": [
+        "mistranslation"
+      ],
+      "test_index": 408
+    },
+    {
+      "initial": [
+        "mistranslation",
+        "word_order_grammar"
+      ],
+      "model": "transformer",
+      "reviewed": [
+        "fluency",
+        "mistranslation"
+      ],
+      "test_index": 408
+    },
+    {
+      "initial": [
+        "named_entities_numbers",
+        "omission"
+      ],
+      "model": "lstm",
+      "reviewed": [
+        "named_entities_numbers"
+      ],
+      "test_index": 432
+    },
+    {
+      "initial": [
+        "lexical_choice"
+      ],
+      "model": "lstm",
+      "reviewed": [
+        "no_clear_error"
+      ],
+      "test_index": 470
+    },
+    {
+      "initial": [
+        "lexical_choice",
+        "mistranslation"
+      ],
+      "model": "transformer",
+      "reviewed": [
+        "mistranslation"
+      ],
+      "test_index": 470
+    },
+    {
+      "initial": [
+        "named_entities_numbers",
+        "word_order_grammar"
+      ],
+      "model": "lstm",
+      "reviewed": [
+        "lexical_choice",
+        "named_entities_numbers"
+      ],
+      "test_index": 493
+    },
+    {
+      "initial": [
+        "no_clear_error"
+      ],
+      "model": "transformer",
+      "reviewed": [
+        "fluency"
+      ],
+      "test_index": 587
+    },
+    {
+      "initial": [
+        "lexical_choice",
+        "mistranslation"
+      ],
+      "model": "lstm",
+      "reviewed": [
+        "mistranslation"
+      ],
+      "test_index": 591
+    },
+    {
+      "initial": [
+        "lexical_choice",
+        "mistranslation"
+      ],
+      "model": "transformer",
+      "reviewed": [
+        "mistranslation"
+      ],
+      "test_index": 591
+    },
+    {
+      "initial": [
+        "mistranslation",
+        "repetition",
+        "word_order_grammar"
+      ],
+      "model": "lstm",
+      "reviewed": [
+        "mistranslation",
+        "repetition"
+      ],
+      "test_index": 685
+    },
+    {
+      "initial": [
+        "addition",
+        "mistranslation",
+        "word_order_grammar"
+      ],
+      "model": "transformer",
+      "reviewed": [
+        "addition",
+        "mistranslation"
+      ],
+      "test_index": 685
+    },
+    {
+      "initial": [
+        "mistranslation",
+        "word_order_grammar"
+      ],
+      "model": "lstm",
+      "reviewed": [
+        "fluency",
+        "mistranslation"
+      ],
+      "test_index": 749
+    },
+    {
+      "initial": [
+        "lexical_choice",
+        "word_order_grammar"
+      ],
+      "model": "lstm",
+      "reviewed": [
+        "fluency",
+        "lexical_choice"
+      ],
+      "test_index": 865
+    },
+    {
+      "initial": [
+        "lexical_choice",
+        "word_order_grammar"
+      ],
+      "model": "lstm",
+      "reviewed": [
+        "fluency",
+        "lexical_choice"
+      ],
+      "test_index": 927
+    },
+    {
+      "initial": [
+        "repetition",
+        "word_order_grammar"
+      ],
+      "model": "transformer",
+      "reviewed": [
+        "fluency",
+        "repetition"
+      ],
+      "test_index": 929
+    },
+    {
+      "initial": [
+        "no_clear_error"
+      ],
+      "model": "lstm",
+      "reviewed": [
+        "fluency"
+      ],
+      "test_index": 1057
+    },
+    {
+      "initial": [
+        "lexical_choice",
+        "omission"
+      ],
+      "model": "transformer",
+      "reviewed": [
+        "fluency",
+        "lexical_choice"
+      ],
+      "test_index": 1057
+    },
+    {
+      "initial": [
+        "no_clear_error"
+      ],
+      "model": "lstm",
+      "reviewed": [
+        "fluency"
+      ],
+      "test_index": 1071
+    },
+    {
+      "initial": [
+        "no_clear_error"
+      ],
+      "model": "transformer",
+      "reviewed": [
+        "fluency"
+      ],
+      "test_index": 1071
+    },
+    {
+      "initial": [
+        "lexical_choice",
+        "word_order_grammar"
+      ],
+      "model": "lstm",
+      "reviewed": [
+        "fluency",
+        "lexical_choice"
+      ],
+      "test_index": 1081
+    },
+    {
+      "initial": [
+        "mistranslation",
+        "word_order_grammar"
+      ],
+      "model": "transformer",
+      "reviewed": [
+        "fluency",
+        "mistranslation"
+      ],
+      "test_index": 1081
+    },
+    {
+      "initial": [
+        "omission",
+        "word_order_grammar"
+      ],
+      "model": "lstm",
+      "reviewed": [
+        "fluency",
+        "omission"
+      ],
+      "test_index": 1135
+    },
+    {
+      "initial": [
+        "mistranslation",
+        "omission"
+      ],
+      "model": "transformer",
+      "reviewed": [
+        "fluency",
+        "lexical_choice"
+      ],
+      "test_index": 1135
+    },
+    {
+      "initial": [
+        "lexical_choice"
+      ],
+      "model": "lstm",
+      "reviewed": [
+        "no_clear_error"
+      ],
+      "test_index": 1259
+    }
+  ],
+  "initial_to_reviewed_label_additions": {
+    "fluency": 14,
+    "lexical_choice": 6,
+    "mistranslation": 2,
+    "no_clear_error": 4
+  },
+  "initial_to_reviewed_label_change_events": 59,
+  "initial_to_reviewed_label_removals": {
+    "lexical_choice": 6,
+    "mistranslation": 1,
+    "named_entities_numbers": 2,
+    "no_clear_error": 6,
+    "omission": 6,
+    "word_order_grammar": 12
+  },
+  "models": {
+    "lstm": {
+      "counts": {
+        "fluency": 11,
+        "lexical_choice": 11,
+        "mistranslation": 21,
+        "named_entities_numbers": 2,
+        "no_clear_error": 14,
+        "omission": 13,
+        "repetition": 2
+      },
+      "n_predictions": 50,
+      "no_clear_error": 14,
+      "percent_of_50": {
+        "fluency": 22,
+        "lexical_choice": 22,
+        "mistranslation": 42,
+        "named_entities_numbers": 4,
+        "no_clear_error": 28,
+        "omission": 26,
+        "repetition": 4
+      },
+      "predictions_with_any_error": 36
+    },
+    "transformer": {
+      "counts": {
+        "addition": 1,
+        "fluency": 11,
+        "lexical_choice": 9,
+        "mistranslation": 25,
+        "named_entities_numbers": 2,
+        "no_clear_error": 11,
+        "omission": 15,
+        "repetition": 4,
+        "word_order_grammar": 2
+      },
+      "n_predictions": 50,
+      "no_clear_error": 11,
+      "percent_of_50": {
+        "addition": 2,
+        "fluency": 22,
+        "lexical_choice": 18,
+        "mistranslation": 50,
+        "named_entities_numbers": 4,
+        "no_clear_error": 22,
+        "omission": 30,
+        "repetition": 8,
+        "word_order_grammar": 4
+      },
+      "predictions_with_any_error": 39
+    }
+  },
+  "n_predictions": 100,
+  "n_sentences": 50,
+  "shared_error_labels_by_sentence": {
+    "fluency": 7,
+    "lexical_choice": 6,
+    "mistranslation": 18,
+    "named_entities_numbers": 2,
+    "omission": 12
+  }
+}
