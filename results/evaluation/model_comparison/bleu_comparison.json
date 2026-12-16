@@ -1,0 +1,32 @@
+{
+  "source": "saved bleu.json files",
+  "models": [
+    {
+      "model": "LSTM Attention",
+      "overall": 29.4322,
+      "≤10": 30.7375,
+      "11–20": 30.4489,
+      "21–30": 29.5868,
+      ">30": 27.8355,
+      "num_sentences": 1268
+    },
+    {
+      "model": "Transformer Encoder–Decoder",
+      "overall": 28.0519,
+      "≤10": 28.9588,
+      "11–20": 29.1958,
+      "21–30": 27.5276,
+      ">30": 27.0369,
+      "num_sentences": 1268
+    },
+    {
+      "model": "EnViT5-base fine-tuned",
+      "overall": 35.3076,
+      "≤10": 35.5067,
+      "11–20": 36.0679,
+      "21–30": 34.9641,
+      ">30": 34.7364,
+      "num_sentences": 1268
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "overall": {
+    "bleu": 35.3076,
+    "num_sentences": 1268,
+    "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0"
+  },
+  "by_length": {
+    "le_10": {
+      "bleu": 35.5067,
+      "num_sentences": 406,
+      "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0"
+    },
+    "11_20": {
+      "bleu": 36.0679,
+      "num_sentences": 443,
+      "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0"
+    },
+    "21_30": {
+      "bleu": 34.9641,
+      "num_sentences": 247,
+      "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0"
+    },
+    "gt_30": {
+      "bleu": 34.7364,
+      "num_sentences": 172,
+      "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0"
+    }
+  },
+  "metadata": {
+    "model": "envit5",
+    "checkpoint": "/content/drive/MyDrive/en-vi-translation/checkpoints/envit5_base/best",
+    "split": "test",
+    "method": "beam",
+    "beam_size": 5,
+    "device": "cuda",
+    "precision": "fp32",
+    "params": 275102976,
+    "num_predictions": 1268,
+    "empty_predictions": 0,
+    "decoding_time_seconds": 71.05,
+    "sentences_per_second": 17.846,
+    "smoke_test": false
+  }
+}

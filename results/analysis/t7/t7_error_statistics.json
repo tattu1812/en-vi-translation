@@ -2,6 +2,20 @@
   "annotation_status": "AI-assisted preliminary labels; not independently human-confirmed",
   "by_length": {
     "11–20": {
+      "envit5": {
+        "counts": {
+          "fluency": 2,
+          "lexical_choice": 1,
+          "mistranslation": 1,
+          "no_clear_error": 10,
+          "omission": 3,
+          "repetition": 1,
+          "word_order_grammar": 2
+        },
+        "n": 17,
+        "percent_with_error": 41.2,
+        "predictions_with_error": 7
+      },
       "lstm": {
         "counts": {
           "fluency": 5,
@@ -30,6 +44,17 @@
       }
     },
     "21–30": {
+      "envit5": {
+        "counts": {
+          "fluency": 3,
+          "lexical_choice": 5,
+          "mistranslation": 3,
+          "no_clear_error": 3
+        },
+        "n": 10,
+        "percent_with_error": 70.0,
+        "predictions_with_error": 7
+      },
       "lstm": {
         "counts": {
           "fluency": 4,
@@ -55,6 +80,21 @@
       }
     },
     ">30": {
+      "envit5": {
+        "counts": {
+          "addition": 1,
+          "fluency": 1,
+          "lexical_choice": 2,
+          "mistranslation": 4,
+          "named_entities_numbers": 1,
+          "no_clear_error": 2,
+          "omission": 2,
+          "word_order_grammar": 1
+        },
+        "n": 7,
+        "percent_with_error": 71.4,
+        "predictions_with_error": 5
+      },
       "lstm": {
         "counts": {
           "lexical_choice": 1,
@@ -79,6 +119,18 @@
       }
     },
     "≤10": {
+      "envit5": {
+        "counts": {
+          "fluency": 1,
+          "lexical_choice": 2,
+          "mistranslation": 2,
+          "named_entities_numbers": 1,
+          "no_clear_error": 11
+        },
+        "n": 16,
+        "percent_with_error": 31.2,
+        "predictions_with_error": 5
+      },
       "lstm": {
         "counts": {
           "fluency": 2,
@@ -124,6 +176,20 @@
     1081,
     1116,
     1259
+  ],
+  "envit5_context_review_count": 11,
+  "envit5_context_review_indices": [
+    219,
+    299,
+    394,
+    470,
+    749,
+    865,
+    875,
+    935,
+    1057,
+    1081,
+    1116
   ],
   "initial_to_reviewed_changed_by_model": {
     "lstm": 19,
@@ -530,6 +596,48 @@
     "word_order_grammar": 12
   },
   "models": {
+    "envit5": {
+      "annotation_status": "AI-assisted preliminary labels; not independently human-confirmed",
+      "context_review_count": 11,
+      "context_review_indices": [
+        219,
+        299,
+        394,
+        470,
+        749,
+        865,
+        875,
+        935,
+        1057,
+        1081,
+        1116
+      ],
+      "counts": {
+        "addition": 1,
+        "fluency": 7,
+        "lexical_choice": 10,
+        "mistranslation": 10,
+        "named_entities_numbers": 2,
+        "no_clear_error": 26,
+        "omission": 5,
+        "repetition": 1,
+        "word_order_grammar": 3
+      },
+      "n_predictions": 50,
+      "no_clear_error": 26,
+      "percent_of_50": {
+        "addition": 2,
+        "fluency": 14,
+        "lexical_choice": 20,
+        "mistranslation": 20,
+        "named_entities_numbers": 4,
+        "no_clear_error": 52,
+        "omission": 10,
+        "repetition": 2,
+        "word_order_grammar": 6
+      },
+      "predictions_with_any_error": 24
+    },
     "lstm": {
       "counts": {
         "fluency": 11,
@@ -581,7 +689,7 @@
       "predictions_with_any_error": 39
     }
   },
-  "n_predictions": 100,
+  "n_predictions": 150,
   "n_sentences": 50,
   "shared_error_labels_by_sentence": {
     "fluency": 7,

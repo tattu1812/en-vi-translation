@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 from collections import Counter
 from pathlib import Path
@@ -15,8 +16,10 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_DIR = ROOT / "results/analysis/t7"
 SAMPLE_PATH = OUTPUT_DIR / "t7_translation_error_analysis.csv"
+THREE_MODEL_SAMPLE_PATH = OUTPUT_DIR / "t7_three_model_predictions.csv"
 INITIAL_ANNOTATIONS_PATH = OUTPUT_DIR / "t7_error_annotations_initial.csv"
 REVIEWED_ANNOTATIONS_PATH = OUTPUT_DIR / "t7_error_annotations_reviewed.csv"
+ENVIT5_ANNOTATIONS_PATH = OUTPUT_DIR / "envit5_t7_error_annotations.csv"
 
 ERROR_TYPES = (
     "omission",
@@ -92,6 +95,33 @@ def validate_alignment(
                 )
 
 
+def validate_envit5_integrity(
+    sample_rows: list[dict[str, str]],
+    annotation_rows: list[dict[str, str]],
+    source_lines: list[str],
+    reference_lines: list[str],
+    envit5_lines: list[str],
+) -> None:
+    """Bind each annotation to the exact aligned source, reference, and prediction."""
+    validate_alignment(sample_rows, annotation_rows, ["test_index"], "EnViT5 annotations")
+    if not (len(source_lines) == len(reference_lines) == len(envit5_lines) == 1268):
+        raise ValueError("Canonical test streams must each contain 1268 lines")
+    for sample, annotation in zip(sample_rows, annotation_rows):
+        index = int(sample["test_index"])
+        if sample["source_en"] != source_lines[index]:
+            raise ValueError(f"Source alignment mismatch at test_index={index}")
+        if sample["reference_vi"] != reference_lines[index]:
+            raise ValueError(f"Reference alignment mismatch at test_index={index}")
+        if sample["envit5_prediction"] != envit5_lines[index]:
+            raise ValueError(f"EnViT5 prediction alignment mismatch at test_index={index}")
+        prediction = annotation.get("envit5_prediction", "")
+        if not prediction or prediction != sample["envit5_prediction"]:
+            raise ValueError(f"Annotation prediction mismatch at test_index={index}")
+        expected_hash = hashlib.sha256(prediction.encode("utf-8")).hexdigest()
+        if annotation.get("envit5_prediction_sha256") != expected_hash:
+            raise ValueError(f"Annotation prediction SHA-256 mismatch at test_index={index}")
+
+
 def save_figure(path: Path) -> None:
     """Save a consistently formatted figure in the analysis directory."""
     plt.tight_layout()
@@ -102,23 +132,15 @@ def save_figure(path: Path) -> None:
 def create_label_distribution_chart(counts: dict[str, Counter], path: Path, title: str) -> None:
     labels = list(ERROR_TYPES)
     positions = np.arange(len(labels))
-    width = 0.38
+    models = (("lstm", "LSTM Attention", "#4C78A8"), ("transformer", "Transformer", "#F58518"), ("envit5", "EnViT5-base", "#54A24B"))
+    present = [model for model in models if model[0] in counts]
+    width = 0.8 / len(present)
 
-    figure, axis = plt.subplots(figsize=(10, 5))
-    axis.bar(
-        positions - width / 2,
-        [counts["lstm"].get(label, 0) for label in labels],
-        width,
-        label="LSTM Attention",
-        color="#4C78A8",
-    )
-    axis.bar(
-        positions + width / 2,
-        [counts["transformer"].get(label, 0) for label in labels],
-        width,
-        label="Transformer",
-        color="#F58518",
-    )
+    figure, axis = plt.subplots(figsize=(12, 5))
+    for index, (model, name, color) in enumerate(present):
+        axis.bar(positions - 0.4 + width / 2 + index * width,
+                 [counts[model].get(label, 0) for label in labels], width,
+                 label=name, color=color)
     axis.set_xticks(positions, [label.replace("_", "\n") for label in labels])
     axis.set_ylabel("Số prediction có nhãn (n=50 mỗi mô hình)")
     axis.set_title(title)
@@ -129,10 +151,8 @@ def create_label_distribution_chart(counts: dict[str, Counter], path: Path, titl
 
 def create_error_charts(statistics: dict) -> None:
     """Create final label, length, and annotation-overview figures."""
-    model_counts = {
-        model: Counter(statistics["models"][model]["counts"])
-        for model in ("lstm", "transformer")
-    }
+    model_counts = {model: Counter(statistics["models"][model]["counts"])
+                    for model in ("lstm", "transformer", "envit5") if model in statistics["models"]}
     create_label_distribution_chart(
         model_counts,
         OUTPUT_DIR / "error_type_distribution.png",
@@ -142,14 +162,17 @@ def create_error_charts(statistics: dict) -> None:
     positions = np.arange(len(LENGTH_GROUPS))
     width = 0.36
     figure, axis = plt.subplots(figsize=(8, 5))
-    for position, model in enumerate(("lstm", "transformer")):
+    model_order = tuple(model for model in ("lstm", "transformer", "envit5") if model in statistics["models"])
+    palette = {"lstm": "#4C78A8", "transformer": "#F58518", "envit5": "#54A24B"}
+    names = {"lstm": "LSTM Attention", "transformer": "Transformer", "envit5": "EnViT5-base"}
+    for position, model in enumerate(model_order):
         values = [
             statistics["by_length"][group][model]["predictions_with_error"]
             for group in LENGTH_GROUPS
         ]
-        offset = (position - 0.5) * width
-        label = "LSTM Attention" if model == "lstm" else "Transformer"
-        color = "#4C78A8" if model == "lstm" else "#F58518"
+        offset = (position - (len(model_order) - 1) / 2) * width
+        label = names[model]
+        color = palette[model]
         axis.bar(positions + offset, values, width, label=label, color=color)
     axis.set_xticks(
         positions,
@@ -167,7 +190,7 @@ def create_error_charts(statistics: dict) -> None:
                 statistics["by_length"][group][model]["counts"].get(error_type, 0)
                 for error_type in ERROR_TYPES
             ]
-            for model in ("lstm", "transformer")
+            for model in model_order
             for group in LENGTH_GROUPS
         ]
     )
@@ -178,8 +201,8 @@ def create_error_charts(statistics: dict) -> None:
         [error_type.replace("_", "\n") for error_type in ERROR_TYPES],
     )
     axis.set_yticks(
-        np.arange(8),
-        [f"{model} · {group}" for model in ("LSTM", "Transformer") for group in LENGTH_GROUPS],
+        np.arange(len(model_order) * len(LENGTH_GROUPS)),
+        [f"{names[model]} · {group}" for model in model_order for group in LENGTH_GROUPS],
     )
     axis.set_title("Số nhãn lỗi theo nhóm độ dài")
     for row_index in range(matrix.shape[0]):
@@ -196,15 +219,9 @@ def create_error_charts(statistics: dict) -> None:
     save_figure(OUTPUT_DIR / "error_type_by_length.png")
 
     figure, axis = plt.subplots(figsize=(7, 4.5))
-    model_names = ("LSTM Attention", "Transformer")
-    no_clear_counts = [
-        statistics["models"][model]["no_clear_error"]
-        for model in ("lstm", "transformer")
-    ]
-    error_counts = [
-        statistics["models"][model]["predictions_with_any_error"]
-        for model in ("lstm", "transformer")
-    ]
+    model_names = [names[model] for model in model_order]
+    no_clear_counts = [statistics["models"][model]["no_clear_error"] for model in model_order]
+    error_counts = [statistics["models"][model]["predictions_with_any_error"] for model in model_order]
     positions = np.arange(len(model_names))
     axis.bar(
         positions - width / 2,
@@ -359,58 +376,49 @@ def build_statistics(
 
 def write_statistics_table(statistics: dict) -> None:
     labels = (*ERROR_TYPES, "no_clear_error")
+    models = (("lstm", "LSTM"), ("transformer", "Transformer"), ("envit5", "EnViT5"))
+    models = tuple((key, label) for key, label in models if key in statistics["models"])
     lines = [
         "# T7 — Thống kê lỗi dịch",
         "",
-        "Các nhãn là đề xuất sơ bộ có hỗ trợ AI, chưa được nhóm xác nhận độc lập. "
-        "Mẫu gồm 50 câu, 50 prediction mỗi mô hình; nhãn đa trị nên tổng tỷ lệ có thể vượt 100%.",
+        "Nhãn LSTM/Transformer là bộ reviewed provisional đã lưu; EnViT5 là đề xuất sơ bộ có hỗ trợ AI, chưa được nhóm xác nhận độc lập. Mẫu gồm 50 câu, 50 prediction mỗi mô hình; nhãn đa trị nên tổng tỷ lệ có thể vượt 100%.",
         "",
-        "| Loại nhãn | LSTM n | LSTM % | Transformer n | Transformer % |",
-        "|---|---:|---:|---:|---:|",
+        "| Loại nhãn | " + " | ".join(f"{label} n | {label} %" for _, label in models) + " |",
+        "|" + "---:|" * (1 + 2 * len(models)),
     ]
     for label in labels:
         lstm_count = statistics["models"]["lstm"]["counts"].get(label, 0)
         transformer_count = statistics["models"]["transformer"]["counts"].get(label, 0)
-        lines.append(
-            f"| `{label}` | {lstm_count} | {lstm_count / 50 * 100:.1f}% "
-            f"| {transformer_count} | {transformer_count / 50 * 100:.1f}% |"
-        )
+        values = [f"{statistics['models'][model]['counts'].get(label, 0)} | {statistics['models'][model]['counts'].get(label, 0) / 50 * 100:.1f}%" for model, _ in models]
+        lines.append(f"| `{label}` | " + " | ".join(values) + " |")
 
     lines.extend(
         [
             "",
             "## Theo nhóm độ dài",
             "",
-            "| Nhóm | Số câu | LSTM có lỗi n (%) | Transformer có lỗi n (%) "
-            "| LSTM không lỗi rõ | Transformer không lỗi rõ |",
-            "|---|---:|---:|---:|---:|---:|",
+            "| Nhóm | Số câu | " + " | ".join(f"{label} có lỗi n (%) | {label} không lỗi rõ" for _, label in models) + " |",
+            "|" + "---:|" * (2 + 2 * len(models)),
         ]
     )
     for group in LENGTH_GROUPS:
         group_stats = statistics["by_length"][group]
-        lines.append(
-            f"| {group} | {group_stats['n']} | "
-            f"{group_stats['lstm']['predictions_with_error']} "
-            f"({group_stats['lstm']['percent_with_error']:.1f}%) | "
-            f"{group_stats['transformer']['predictions_with_error']} "
-            f"({group_stats['transformer']['percent_with_error']:.1f}%) | "
-            f"{group_stats['lstm']['counts'].get('no_clear_error', 0)} | "
-            f"{group_stats['transformer']['counts'].get('no_clear_error', 0)} |"
-        )
+        values = [f"{group_stats[model]['predictions_with_error']} ({group_stats[model]['percent_with_error']:.1f}%) | {group_stats[model]['counts'].get('no_clear_error', 0)}" for model, _ in models]
+        lines.append(f"| {group} | {group_stats['n']} | " + " | ".join(values) + " |")
 
     lines.extend(
         [
             "",
             "### Số nhãn theo loại và nhóm độ dài",
             "",
-            "| Nhóm | LSTM | Transformer |",
-            "|---|---|---|",
+            "| Nhóm | " + " | ".join(label for _, label in models) + " |",
+            "|---|" + "---|" * len(models),
         ]
     )
     for group in LENGTH_GROUPS:
         group_stats = statistics["by_length"][group]
         label_summary = []
-        for model in ("lstm", "transformer"):
+        for model, _ in models:
             counts = group_stats[model]["counts"]
             label_summary.append(
                 ", ".join(
@@ -420,7 +428,7 @@ def write_statistics_table(statistics: dict) -> None:
                 )
                 or "không có nhãn lỗi"
             )
-        lines.append(f"| {group} | {label_summary[0]} | {label_summary[1]} |")
+        lines.append(f"| {group} | " + " | ".join(label_summary) + " |")
 
     lines.extend(
         [
@@ -436,6 +444,8 @@ def write_statistics_table(statistics: dict) -> None:
             f"Cần thêm ngữ cảnh ở {statistics['context_review_count']}/50 câu: "
             + ", ".join(map(str, statistics["context_review_indices"]))
             + ".",
+            f"EnViT5 cần kiểm tra ngữ cảnh ở {statistics.get('envit5_context_review_count', 0)}/50 câu: "
+            + ", ".join(map(str, statistics.get("envit5_context_review_indices", []))) + ".",
             "",
         ]
     )
@@ -472,12 +482,29 @@ def write_outputs(
 
 def summarize_annotations() -> dict:
     sample_fields, sample_rows = read_csv(SAMPLE_PATH)
+    _, three_model_rows = read_csv(THREE_MODEL_SAMPLE_PATH)
     initial_fields, initial_rows = read_csv(INITIAL_ANNOTATIONS_PATH)
     reviewed_fields, reviewed_rows = read_csv(REVIEWED_ANNOTATIONS_PATH)
+    _, envit5_rows = read_csv(ENVIT5_ANNOTATIONS_PATH)
 
     validate_alignment(sample_rows, initial_rows, sample_fields, "initial annotations")
     validate_alignment(sample_rows, reviewed_rows, sample_fields, "reviewed annotations")
+    validate_alignment(sample_rows, three_model_rows, sample_fields, "three-model prediction table")
     validate_alignment(initial_rows, reviewed_rows, initial_fields, "initial/reviewed annotations")
+    source_lines = (ROOT / "src/data/processed/test.en").read_text(encoding="utf-8").splitlines()
+    reference_lines = (ROOT / "src/data/processed/test.vi").read_text(encoding="utf-8").splitlines()
+    lstm_lines = (ROOT / "results/bleu/lstm_attention_beam5/predictions.vi").read_text(encoding="utf-8").splitlines()
+    transformer_lines = (ROOT / "results/bleu/transformer3_beam5/predictions.vi").read_text(encoding="utf-8").splitlines()
+    full_envit5_lines = (ROOT / "results/evaluation/envit5/eval_test/predictions.vi").read_text(encoding="utf-8").splitlines()
+    validate_envit5_integrity(three_model_rows, envit5_rows, source_lines, reference_lines, full_envit5_lines)
+    if not (len(lstm_lines) == len(transformer_lines) == 1268):
+        raise ValueError("Canonical LSTM and Transformer predictions must each contain 1268 lines")
+    for row in three_model_rows:
+        index = int(row["test_index"])
+        if row["lstm_prediction"] != lstm_lines[index]:
+            raise ValueError(f"LSTM prediction alignment mismatch at test_index={index}")
+        if row["transformer_prediction"] != transformer_lines[index]:
+            raise ValueError(f"Transformer prediction alignment mismatch at test_index={index}")
 
     initial_by_index = {row["test_index"]: row for row in initial_rows}
     for row in reviewed_rows:
@@ -495,6 +522,48 @@ def summarize_annotations() -> dict:
             raise ValueError(f"Unexpected annotation status at {row['test_index']}")
 
     statistics = build_statistics(initial_rows, reviewed_rows)
+    envit5_counts = Counter()
+    envit5_by_length = {group: {"counts": Counter(), "predictions_with_error": 0, "n": 0} for group in LENGTH_GROUPS}
+    envit5_context = []
+    sample_by_index = {row["test_index"]: row for row in three_model_rows}
+    for row in envit5_rows:
+        index = row["test_index"]
+        if row.get("annotation_status") != "provisional" or not row.get("annotation_provenance", "").startswith("AI_assisted_provisional;not_human_verified"):
+            raise ValueError(f"Unexpected EnViT5 annotation status/provenance at {index}")
+        if not row.get("envit5_evidence", "").strip() or row.get("envit5_confidence") not in {"low", "medium", "high"}:
+            raise ValueError(f"Missing evidence or invalid confidence at EnViT5 test_index={index}")
+        labels = parse_labels(row.get("envit5_error_types", ""), test_index=index, model="envit5", source="provisional")
+        if not labels:
+            raise ValueError(f"Missing EnViT5 labels at test_index={index}")
+        review = row.get("envit5_needs_context_review", "")
+        if review not in {"yes", "no"}:
+            raise ValueError(f"Invalid EnViT5 context review status at {index}")
+        if review == "yes":
+            if not row.get("envit5_review_reason", "").strip():
+                raise ValueError(f"Missing context review reason at {index}")
+            envit5_context.append(int(index))
+        group = sample_by_index[index]["length_group"]
+        envit5_counts.update(labels)
+        envit5_by_length[group]["n"] += 1
+        envit5_by_length[group]["counts"].update(labels)
+        if labels != {"no_clear_error"}:
+            envit5_by_length[group]["predictions_with_error"] += 1
+    statistics["models"]["envit5"] = {
+        "n_predictions": len(envit5_rows), "counts": dict(envit5_counts),
+        "percent_of_50": {label: round(count * 2, 1) for label, count in envit5_counts.items()},
+        "predictions_with_any_error": 50 - envit5_counts.get("no_clear_error", 0),
+        "no_clear_error": envit5_counts.get("no_clear_error", 0),
+        "annotation_status": "AI-assisted preliminary labels; not independently human-confirmed",
+        "context_review_count": len(envit5_context), "context_review_indices": envit5_context,
+    }
+    for group in LENGTH_GROUPS:
+        stats = envit5_by_length[group]
+        stats["percent_with_error"] = round(100 * stats["predictions_with_error"] / stats["n"], 1) if stats["n"] else 0.0
+        stats["counts"] = dict(stats["counts"])
+        statistics["by_length"][group]["envit5"] = stats
+    statistics["n_predictions"] = 150
+    statistics["envit5_context_review_count"] = len(envit5_context)
+    statistics["envit5_context_review_indices"] = envit5_context
     write_outputs(reviewed_fields, reviewed_rows, statistics)
     create_initial_distribution_chart(initial_rows)
     return statistics
