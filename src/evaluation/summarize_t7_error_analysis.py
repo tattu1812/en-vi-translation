@@ -457,21 +457,8 @@ def write_outputs(
     reviewed_rows: list[dict[str, str]],
     statistics: dict,
 ) -> None:
-    output_fields = list(reviewed_fields)
-    if "additional_reference_audit_note" not in output_fields:
-        output_fields.append("additional_reference_audit_note")
-
-    annotations_path = OUTPUT_DIR / "t7_error_annotations.csv"
-    with annotations_path.open("w", encoding="utf-8-sig", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=output_fields)
-        writer.writeheader()
-        for row in reviewed_rows:
-            output = dict(row)
-            output["additional_reference_audit_note"] = REFERENCE_AUDIT_NOTES.get(
-                int(row["test_index"]), ""
-            )
-            writer.writerow(output)
-
+    # Preserve the consolidated annotation table.
+    # Statistics and figures are written separately.
     (OUTPUT_DIR / "t7_error_statistics.json").write_text(
         json.dumps(statistics, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
