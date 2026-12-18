@@ -473,6 +473,28 @@ def summarize_annotations() -> dict:
     initial_fields, initial_rows = read_csv(INITIAL_ANNOTATIONS_PATH)
     reviewed_fields, reviewed_rows = read_csv(REVIEWED_ANNOTATIONS_PATH)
     _, envit5_rows = read_csv(ENVIT5_ANNOTATIONS_PATH)
+    _, merged_rows = read_csv(
+        OUTPUT_DIR / "t7_error_annotations.csv"
+    )
+    validate_alignment(
+        three_model_rows,
+        merged_rows,
+        ["test_index", "source_en", "reference_vi",
+         "lstm_prediction", "transformer_prediction",
+         "envit5_prediction"],
+        "consolidated annotations",
+    )
+    merged_by_index = {
+        row["test_index"]: row for row in merged_rows
+    }
+    for row in merged_rows:
+        for model in ("lstm", "transformer", "envit5"):
+            parse_labels(
+                row[f"{model}_error_types"],
+                test_index=row["test_index"],
+                model=model,
+                source="consolidated",
+            )
 
     validate_alignment(sample_rows, initial_rows, sample_fields, "initial annotations")
     validate_alignment(sample_rows, reviewed_rows, sample_fields, "reviewed annotations")
@@ -508,7 +530,7 @@ def summarize_annotations() -> dict:
         if row.get("annotation_status") != "provisional":
             raise ValueError(f"Unexpected annotation status at {row['test_index']}")
 
-    statistics = build_statistics(initial_rows, reviewed_rows)
+    statistics = build_statistics(initial_rows, merged_rows)
     envit5_counts = Counter()
     envit5_by_length = {group: {"counts": Counter(), "predictions_with_error": 0, "n": 0} for group in LENGTH_GROUPS}
     envit5_context = []
@@ -519,7 +541,7 @@ def summarize_annotations() -> dict:
             raise ValueError(f"Unexpected EnViT5 annotation status/provenance at {index}")
         if not row.get("envit5_evidence", "").strip() or row.get("envit5_confidence") not in {"low", "medium", "high"}:
             raise ValueError(f"Missing evidence or invalid confidence at EnViT5 test_index={index}")
-        labels = parse_labels(row.get("envit5_error_types", ""), test_index=index, model="envit5", source="provisional")
+        labels = parse_labels(merged_by_index[index]["envit5_error_types"], test_index=index, model="envit5", source="consolidated")
         if not labels:
             raise ValueError(f"Missing EnViT5 labels at test_index={index}")
         review = row.get("envit5_needs_context_review", "")
