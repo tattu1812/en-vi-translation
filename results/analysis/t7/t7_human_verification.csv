@@ -1,0 +1,51 @@
+test_index,lstm_human_verified,transformer_human_verified,envit5_human_verified,verification_notes
+82,yes,yes,yes,
+88,yes,yes,yes,
+111,yes,yes,yes,
+115,yes,yes,yes,
+177,yes,yes,yes,
+196,yes,yes,yes,
+219,yes,yes,yes,
+228,yes,yes,yes,
+249,yes,yes,yes,
+267,yes,yes,yes,
+293,yes,yes,yes,
+298,yes,yes,yes,
+299,yes,yes,yes,Cần đối chiếu thêm ngữ cảnh để xác nhận một số nhận định về lỗi dịch.
+358,yes,yes,yes,
+363,yes,yes,yes,
+393,yes,yes,yes,
+394,yes,yes,yes,Cần đối chiếu thêm ngữ cảnh để xác nhận một số nhận định về lỗi dịch.
+408,yes,yes,yes,
+432,yes,yes,yes,
+470,yes,yes,yes,
+493,yes,yes,yes,
+524,yes,yes,yes,
+525,yes,yes,yes,
+530,yes,yes,yes,
+580,yes,yes,yes,
+587,yes,yes,yes,
+591,yes,yes,yes,
+607,yes,yes,yes,
+622,yes,yes,yes,
+682,yes,yes,yes,
+685,yes,yes,yes,
+709,yes,yes,yes,
+749,yes,yes,yes,
+829,yes,yes,yes,Cần đối chiếu thêm ngữ cảnh để xác nhận một số nhận định về lỗi dịch.
+863,yes,yes,yes,
+865,yes,yes,yes,Cần đối chiếu thêm ngữ cảnh để xác nhận một số nhận định về lỗi dịch.
+875,yes,yes,yes,
+891,yes,yes,yes,
+927,yes,yes,yes,
+928,yes,yes,yes,
+929,yes,yes,yes,
+935,yes,yes,yes,Cần đối chiếu thêm ngữ cảnh để xác nhận một số nhận định về lỗi dịch.
+1046,yes,yes,yes,Cần đối chiếu thêm ngữ cảnh để xác nhận một số nhận định về lỗi dịch.
+1057,yes,yes,yes,Cần đối chiếu thêm ngữ cảnh để xác nhận một số nhận định về lỗi dịch.
+1071,yes,yes,yes,
+1081,yes,yes,yes,
+1099,yes,yes,yes,
+1116,yes,yes,yes,Cần đối chiếu thêm ngữ cảnh để xác nhận một số nhận định về lỗi dịch.
+1135,yes,yes,yes,
+1259,yes,yes,yes,
