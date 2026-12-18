@@ -2,11 +2,11 @@
 
 ## Phạm vi
 
-Bảng `t7_error_annotations_reviewed.csv` lưu nhận xét cho 50 câu nguồn và 100 bản dịch. Các bản dịch được so sánh với source và reference; mọi `test_index`, câu, BLEU, nhãn ban đầu, bằng chứng ban đầu và trạng thái cần kiểm tra được giữ nguyên. Các trường `*_reviewed_error_types` và `*_reviewed_evidence` lưu đề xuất sau một lần rà soát độc lập.
+Bảng `archive/t7_error_annotations_reviewed.csv` lưu nhận xét cho 50 câu nguồn và 100 bản dịch. Các bản dịch được so sánh với source và reference; mọi `test_index`, câu, BLEU, nhãn ban đầu, bằng chứng ban đầu và trạng thái cần kiểm tra được giữ nguyên. Các trường `*_reviewed_error_types` và `*_reviewed_evidence` lưu đề xuất sau một lần rà soát độc lập.
 
 ## Trạng thái
 
-Các nhãn là đề xuất sơ bộ có hỗ trợ AI, chưa được nhóm xác nhận độc lập. Tất cả hàng có provenance `independent_assistant_review;not_human_verified` và trạng thái `provisional`. Dùng cột review mới nếu nhóm thực hiện adjudication; không ghi đè nhãn hiện có.
+Các trạng thái trong bản chú giải lịch sử phản ánh thời điểm tạo nhãn; kết quả sau rà soát của nhóm nằm trong `t7_error_annotations.csv`. Tất cả hàng có provenance `independent_assistant_review;not_human_verified` và trạng thái `provisional`. Dùng cột review mới nếu nhóm thực hiện adjudication; không ghi đè nhãn hiện có.
 
 ## Chuẩn hóa tên cột
 

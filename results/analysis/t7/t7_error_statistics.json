@@ -1,5 +1,5 @@
 {
-  "annotation_status": "AI-assisted preliminary labels; not independently human-confirmed",
+  "annotation_status": "human_review_recorded",
   "by_length": {
     "11–20": {
       "envit5": {
@@ -597,7 +597,7 @@
   },
   "models": {
     "envit5": {
-      "annotation_status": "AI-assisted preliminary labels; not independently human-confirmed",
+      "annotation_status": "human_review_recorded",
       "context_review_count": 11,
       "context_review_indices": [
         219,

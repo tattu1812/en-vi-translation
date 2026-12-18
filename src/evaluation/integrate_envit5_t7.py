@@ -31,7 +31,7 @@ def main() -> None:
         row["envit5_prediction"] = envit5[index]
     fields = [*original_fields, "envit5_prediction"]
     out = T7 / "t7_three_model_predictions.csv"
-    annotation_path = T7 / "envit5_t7_error_annotations.csv"
+    annotation_path = T7 / "archive/envit5_t7_error_annotations.csv"
     if annotation_path.exists():
         with annotation_path.open(encoding="utf-8-sig", newline="") as stream:
             annotations = {int(row["test_index"]): row for row in csv.DictReader(stream)}

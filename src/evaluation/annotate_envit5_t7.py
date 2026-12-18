@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SAMPLE = ROOT / "results/analysis/t7/t7_three_model_predictions.csv"
-OUT = ROOT / "results/analysis/t7/envit5_t7_error_annotations.csv"
+OUT = ROOT / "results/analysis/t7/archive/envit5_t7_error_annotations.csv"
 
 NOTES = {
 82: ("no_clear_error", "Hy vọng mới, lòng tốt của người lạ và hỗ trợ quốc tế được giữ; cách diễn đạt tương đương source.", "high", "no", ""),
