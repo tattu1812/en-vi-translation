@@ -140,7 +140,7 @@ Khi huấn luyện bằng GPU, cần cài đặt PyTorch tương thích với ph
 Kiểm tra:
 
 ```bash
-python -c "import torch, sentencepiece, sacrebleu; print('Dependencies OK')"
+python -c "import torch, sentencepiece, sacrebleu, sacremoses; print('Dependencies OK')"
 ```
 
 ## Sử dụng
@@ -274,6 +274,19 @@ checkpoints/
 ```
 
 Tên thư mục run có thể thay đổi. Demo hiện hỗ trợ BiLSTM và Transformer, chưa tích hợp EnViT5.
+
+### Phân tích lỗi dịch T7
+
+T7 đối chiếu **50 câu** lấy từ tập test với **150 bản dịch** của BiLSTM Attention, Transformer và EnViT5. Bảng chú giải hợp nhất là [`results/analysis/t7/t7_error_annotations.csv`](results/analysis/t7/t7_error_annotations.csv); bảng rút gọn dành cho báo cáo là [`t7_report_annotations.csv`](results/analysis/t7/t7_report_annotations.csv). Các bản chú giải theo từng giai đoạn được lưu riêng trong `results/analysis/t7/archive/` để truy vết.
+
+Để kiểm tra dữ liệu và tái tạo thống kê, biểu đồ T7 từ các prediction và nhãn đã lưu:
+
+```bash
+python -m pytest -q tests/test_t7_integrity.py
+python -m src.evaluation.summarize_t7_error_analysis
+```
+
+Lệnh trên **không chạy inference hoặc gán nhãn mới**. Xem [báo cáo T7](docs/T7_TRANSLATION_ERROR_ANALYSIS.md) và [thống kê](results/analysis/t7/t7_error_statistics.md) để biết tiêu chí, ví dụ và giới hạn của tập mẫu.
 
 ## Quy ước dữ liệu
 

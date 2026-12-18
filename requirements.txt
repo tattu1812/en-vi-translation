@@ -1,5 +1,6 @@
 sentencepiece
 sacrebleu==2.6.0
+sacremoses
 pandas
 matplotlib
 gradio

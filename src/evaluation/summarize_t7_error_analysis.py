@@ -157,8 +157,8 @@ def create_error_charts(statistics: dict) -> None:
     )
 
     positions = np.arange(len(LENGTH_GROUPS))
-    width = 0.36
-    figure, axis = plt.subplots(figsize=(8, 5))
+    width = 0.24
+    figure, axis = plt.subplots(figsize=(10, 5.5))
     model_order = tuple(model for model in ("lstm", "transformer", "envit5") if model in statistics["models"])
     palette = {"lstm": "#4C78A8", "transformer": "#F58518", "envit5": "#54A24B"}
     names = {"lstm": "LSTM Attention", "transformer": "Transformer", "envit5": "EnViT5-base"}

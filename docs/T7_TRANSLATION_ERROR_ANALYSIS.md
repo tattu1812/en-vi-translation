@@ -56,7 +56,7 @@ EnViT5 có annotation riêng được neo vào nguyên văn prediction và SHA-2
 
 ## 5. Kết quả thống kê
 
-Các thống kê LSTM/Transformer được tính từ CSV reviewed hiện có; EnViT5 tính từ CSV nhãn riêng. Mẫu số là 50 prediction mỗi mô hình. Vì nhãn đa trị, tổng tỷ lệ có thể vượt 100%.
+Các thống kê của cả ba mô hình được tính từ các cột nhãn trong bảng hợp nhất `t7_error_annotations.csv` bằng `summarize_t7_error_analysis.py`. Các file trong `archive/` lưu các giai đoạn chú giải trước đó và hỗ trợ truy vết, không phải nguồn nhãn cuối được dùng để tính bảng thống kê hiện tại. Mẫu số là 50 prediction mỗi mô hình. Vì nhãn đa trị, tổng tỷ lệ có thể vượt 100%.
 
 | Loại lỗi | LSTM n (%) | Transformer n (%) | EnViT5 n (%) |
 |---|---:|---:|---:|
@@ -158,7 +158,7 @@ Các ví dụ dưới đây được lấy từ tập mẫu T7 và đối chiế
 - **LSTM:** Tôi muốn trồng cả một khối vườn nơi mà mọi người có thể chia sẻ trong thực phẩm trong cùng một khối.
 - **Transformer:** Tôi muốn trồng toàn bộ khu vườn nơi mọi người có thể chia sẻ thức ăn trong cùng một khu nhà.
 - **EnViT5:** Tôi muốn trồng cả một khu vườn nơi mà mọi người có thể chia sẻ thức ăn trong cùng một khu vườn.
-- **Nhận xét:** Transformer diễn đạt `block` thành “khu nhà”; EnViT5 thu hẹp `a whole block of gardens` thành “cả một khu vườn” và lặp “trong cùng một khu vườn”, nên nhãn sơ bộ là `omission`. Cần thêm ngữ cảnh để xác định nghĩa của `block`; reference cũng lược `same block`. LSTM có kết hợp từ thiếu tự nhiên.
+- **Nhận xét:** Transformer diễn đạt `block` thành “khu nhà”; EnViT5 thu hẹp `a whole block of gardens` thành “cả một khu vườn” và lặp “trong cùng một khu vườn”, nên được ghi nhãn `omission` trong bảng tổng hợp. Cần thêm ngữ cảnh để xác định nghĩa của `block`; reference cũng lược `same block`. LSTM có kết hợp từ thiếu tự nhiên.
 
 ### Test index 1057 — từ được trích dẫn
 
@@ -185,13 +185,13 @@ Các ví dụ dưới đây được lấy từ tập mẫu T7 và đối chiế
 - **LSTM:** Tôi muốn chiếu sáng lên chế độ nô lệ.
 - **Transformer:** Tôi muốn chiếu sáng trên khu ổ chuột.
 - **EnViT5:** Tôi muốn chiếu sáng cho nạn nô lệ.
-- **Nhận xét:** LSTM giữ được ẩn dụ soi rọi vấn đề chế độ nô lệ; Transformer đổi `slavery` thành “khu ổ chuột”. EnViT5 giữ đúng chủ đề nhưng “chiếu sáng cho” gượng trong ẩn dụ này, nên nhận `lexical_choice` sơ bộ.
+- **Nhận xét:** LSTM giữ được ẩn dụ soi rọi vấn đề chế độ nô lệ; Transformer đổi `slavery` thành “khu ổ chuột”. EnViT5 giữ đúng chủ đề nhưng “chiếu sáng cho” gượng trong ẩn dụ này, nên nhận nhãn `lexical_choice` trong bảng tổng hợp.
 
 ### Ví dụ EnViT5 trong mẫu T7
 
-Nhận xét dưới đây dùng source và reference cùng với evidence trong CSV chú giải; tất cả nhãn EnViT5 vẫn là sơ bộ, chưa được người đánh giá của nhóm xác nhận.
+Nhận xét dưới đây đối chiếu source, reference, prediction và evidence trong bảng T7 hợp nhất. Nhóm đã ghi nhận bước rà soát các nhãn EnViT5; những trường hợp còn thiếu ngữ cảnh vẫn được đánh dấu để kiểm tra thêm.
 
-| Test index | EnViT5 | Nhận xét sơ bộ |
+| Test index | EnViT5 | Nhận xét |
 |---:|---|---|
 | 267 | “Tôi kết hôn với một người đàn ông tốt và nhẹ nhàng...” | Lược nghĩa “lại” của `remarried`; nhãn `omission`. |
 | 935 | “Vậy là bạn nhận được học bổng này. Đúng vậy.” | “Học bổng” nằm ngay trong prediction này và dịch `this scholarship`; evidence được sửa để không nói nó thuộc câu trước. |
@@ -205,7 +205,7 @@ Nhận xét dưới đây dùng source và reference cùng với evidence trong 
 | 1071 | “ngày 11 tháng 3 năm 2011... như phần còn lại của thế giới” | Ngày đúng source, reference ghi sai tháng; phần so sánh bị gượng/lược động từ. |
 | 1116 | “Người phụ nữ mang chúng tôi những bức ảnh này rất may mắn” | Cấu trúc “mang chúng tôi” sai; lược ý giới hạn `as far as the photos go`, cần ngữ cảnh. |
 
-Trong nhóm 10–30 từ, EnViT5 có nhiều `no_clear_error` hơn trong mẫu, nhưng đây là nhãn sơ bộ và mẫu phân tầng có chủ đích. Không suy rộng các tỷ lệ này ra toàn bộ test.
+Trong nhóm 10–30 từ, EnViT5 có nhiều `no_clear_error` hơn trong mẫu. Tuy nhiên, đây là mẫu phân tầng có chủ đích; một số câu vẫn cần đối chiếu thêm ngữ cảnh. Không suy rộng các tỷ lệ này ra toàn bộ test.
 
 ## 8. Nhận xét so sánh ba mô hình
 
@@ -225,13 +225,13 @@ CSV `t7_three_model_predictions.csv` chứa 50 source, 50 reference và 150 bả
 
 Tệp [bleu_comparison.md](../results/evaluation/model_comparison/bleu_comparison.md) và CSV ba mô hình được tạo bởi `src/evaluation/compare_envit5.py` và `src/evaluation/integrate_envit5_t7.py`. Lệnh tích hợp kiểm tra artifact hiện có và từ chối ghi đè nếu dữ liệu khác.
 
-Trong mẫu, EnViT5 nhận `no_clear_error` ở 26 prediction so với 14 LSTM và 11 Transformer; nhãn lỗi EnViT5 thường gặp nhất là mistranslation và lexical choice (cùng 10). Các nhãn do AI đề xuất nên chênh lệch count chỉ là hướng dẫn rà soát, không phải đánh giá thủ công hoặc so sánh có kiểm soát. Từng câu có kết quả khác nhau: Transformer giữ nghĩa tốt hơn ở 580, 587 và 865; LSTM gần nghĩa hơn ở 470 và 1259; EnViT5 xử lý câu 580 tốt và giữ đúng số/ngày theo source ở 408/1071, nhưng còn lỗi rõ tại 293 và 1099. Cả ba mô hình đều cần xét reference sai riêng, đặc biệt 293, 408, 1071.
+Trong mẫu, EnViT5 nhận `no_clear_error` ở 26 prediction so với 14 LSTM và 11 Transformer; nhãn lỗi EnViT5 thường gặp nhất là mistranslation và lexical choice (cùng 10). Các bản chú giải ở những giai đoạn đầu có hỗ trợ AI; nhóm đã ghi nhận bước rà soát trên bảng hợp nhất. Chênh lệch count vẫn là thống kê mô tả trên mẫu được chọn, không phải bằng chứng về khác biệt có ý nghĩa thống kê giữa các mô hình. Từng câu có kết quả khác nhau: Transformer giữ nghĩa tốt hơn ở 580, 587 và 865; LSTM gần nghĩa hơn ở 470 và 1259; EnViT5 xử lý câu 580 tốt và giữ đúng số/ngày theo source ở 408/1071, nhưng còn lỗi rõ tại 293 và 1099. Cả ba mô hình đều cần xét reference sai riêng, đặc biệt 293, 408, 1071.
 
 BLEU corpus trên toàn bộ 1.268 câu test là 29,43 cho LSTM Attention và 28,05 cho Transformer. Đây là số liệu toàn tập, không phải thống kê lỗi trên mẫu 50 câu. BLEU đo độ trùng n-gram và không trực tiếp đo độ chính xác ngữ nghĩa. Không thể từ các count trên kết luận khác biệt có ý nghĩa thống kê hoặc mô hình nào tốt hơn trong mọi trường hợp.
 
 ## 9. Hạn chế và hướng hoàn thiện
 
-Mẫu được chọn có chủ đích, quota theo độ dài không tỷ lệ với test. Sentence-level BLEU dùng hỗ trợ lấy mẫu, không xác nhận ngữ nghĩa. Các nhãn hiện là đề xuất sơ bộ có hỗ trợ AI, chưa được nhóm xác nhận độc lập; chưa có phân xử của người song ngữ hay đo độ đồng thuận.
+Mẫu được chọn có chủ đích, quota theo độ dài không tỷ lệ với test. Sentence-level BLEU dùng hỗ trợ lấy mẫu, không xác nhận ngữ nghĩa. Các bản chú giải ban đầu có hỗ trợ AI và đã được nhóm rà soát theo bảng xác minh. Tuy nhiên, việc ghi nhận rà soát không đồng nghĩa với phân xử độc lập giữa nhiều người đánh giá; hiện chưa có số đo độ đồng thuận liên đánh giá, và một số câu vẫn cần kiểm tra thêm ngữ cảnh.
 
 Một số reference/source cần kiểm tra riêng: câu 293 source nói Atlantic nhưng reference ghi Thái Bình Dương; câu 408 source là “hundreds of thousands” nhưng reference ghi “hàng ngàn”; câu 1071 source là ngày 11/3/2011 nhưng reference ghi tháng 11; câu 249 reference có thể đổi “down stairs” thành “xuống sàn”; câu 749 source có thể là lỗi transcript “We'll/Well” và reference dịch “non-invasive” thiếu chính xác. Câu 115 reference có thể thêm “hay điều gì khác” ngoài nghĩa nhấn mạnh của `whatsoever`. Các sai khác này không được quy tự động thành lỗi của mô hình.
 
@@ -239,7 +239,7 @@ LSTM/Transformer có **17 câu cần thêm ngữ cảnh**: `82, 115, 299, 394, 4
 
 ## 10. Kết luận
 
-Phân tích 50 câu cho thấy mistranslation và omission nổi bật ở LSTM/Transformer; ở EnViT5, nhãn sơ bộ thường gặp nhất là no_clear_error, tiếp theo là mistranslation và lexical_choice. Khác biệt mô hình, dữ liệu huấn luyện và mức pretrained/fine-tuned khiến BLEU/count không cô lập hiệu ứng kiến trúc. Nhãn EnViT5 hiện là đề xuất AI chưa được nhóm xác nhận; cần đánh giá song ngữ trước khi dùng như kết quả cuối cùng. Có thể lưu adjudication riêng mà không ghi đè lịch sử chú giải.
+Phân tích 50 câu cho thấy mistranslation và omission nổi bật ở LSTM/Transformer; ở EnViT5, `no_clear_error` xuất hiện nhiều nhất, tiếp theo là mistranslation và lexical_choice. Nhóm đã ghi nhận bước rà soát 150 bản dịch trong bảng chú giải hợp nhất, đồng thời giữ lịch sử nguồn gốc nhãn. Khác biệt mô hình, dữ liệu huấn luyện và mức pretrained/fine-tuned khiến BLEU/count không cô lập hiệu ứng kiến trúc. Những trường hợp cần thêm ngữ cảnh và việc chưa đo độ đồng thuận liên đánh giá vẫn là giới hạn cần nêu khi diễn giải kết quả.
 
 ### Tái lập
 
