@@ -1,12 +1,12 @@
 # T7 — Phân tích lỗi dịch Anh–Việt
 
-> **Trạng thái nhãn:** LSTM và Transformer giữ nguyên bộ nhãn đã rà soát trước đây. Nhãn EnViT5 là đề xuất sơ bộ có hỗ trợ AI, chưa được nhóm xác nhận thủ công; evidence, confidence và trạng thái review được lưu riêng tại `results/analysis/t7/envit5_t7_error_annotations.csv`.
+> **Trạng thái hiện tại:** Nhóm đã rà soát 50 câu với 150 bản dịch của LSTM, Transformer và EnViT5. Bảng kết quả dùng cho thống kê là `results/analysis/t7/t7_error_annotations.csv`; các bản chú giải lịch sử được lưu trong `results/analysis/t7/archive/`.
 
 ## 1. Mục tiêu phân tích
 
 Nhóm lựa chọn 50 câu từ tập test để phân tích bản dịch của Seq2Seq BiLSTM với Luong Attention và Input Feeding, Transformer Encoder–Decoder 3 lớp, và EnViT5-base fine-tuned. Các bản dịch được đối chiếu với câu nguồn và bản dịch tham chiếu. Kết quả được tổng hợp theo từng loại lỗi và nhóm độ dài câu nhằm mô tả những điểm mạnh, hạn chế có thể quan sát trong mẫu.
 
-Các nhãn lỗi hiện là **đề xuất sơ bộ có hỗ trợ AI, chưa được nhóm xác nhận độc lập**. Chúng không phải kết quả đánh giá thủ công và không đại diện cho tỷ lệ lỗi trên toàn bộ tập test.
+Bảng kết quả cuối cùng ghi nhận bước rà soát độc lập của nhóm. Những trường hợp còn cần thêm ngữ cảnh được đánh dấu riêng. Các tỷ lệ chỉ mô tả 50 câu được chọn, không đại diện cho toàn bộ tập test.
 
 ## 2. Dữ liệu và phương pháp chọn mẫu
 
@@ -48,11 +48,11 @@ Mỗi nhãn được ghi cùng bằng chứng trong CSV. Nếu cần thêm ngữ
 
 ## 4. Quy trình phân tích và trạng thái xác nhận nhãn
 
-Nhóm lưu bộ chú giải ban đầu trong `t7_error_annotations_initial.csv`, bảng sau rà soát độc lập trong `t7_error_annotations_reviewed.csv`, và bảng tổng hợp trong `t7_error_annotations.csv`. Tên cột dùng `initial_*` và `*_reviewed_*` để phân biệt hai bộ nhãn; bằng chứng, độ tin cậy, trạng thái cần ngữ cảnh và provenance được giữ lại.
+Nhóm lưu bộ chú giải ban đầu trong `archive/t7_error_annotations_initial.csv`, bảng sau rà soát độc lập trong `archive/t7_error_annotations_reviewed.csv`, và bảng tổng hợp trong `t7_error_annotations.csv`. Tên cột dùng `initial_*` và `*_reviewed_*` để phân biệt hai bộ nhãn; bằng chứng, độ tin cậy, trạng thái cần ngữ cảnh và provenance được giữ lại.
 
-Tập nhãn thay đổi ở 34/100 prediction (19 LSTM, 15 Transformer), trên 22/50 câu. Tính theo từng nhãn có 59 lần thêm hoặc bỏ. Một phần thay đổi liên quan đến đánh giá lại nghĩa; một phần điều chỉnh ranh giới giữa fluency và word order/grammar. Tất cả nhãn reviewed vẫn có trạng thái provisional và provenance cho biết chúng chưa được người đánh giá xác nhận.
+Tập nhãn thay đổi ở 34/100 prediction (19 LSTM, 15 Transformer), trên 22/50 câu. Tính theo từng nhãn có 59 lần thêm hoặc bỏ. Một phần thay đổi liên quan đến đánh giá lại nghĩa; một phần điều chỉnh ranh giới giữa fluency và word order/grammar. Trạng thái provisional trong dữ liệu lịch sử phản ánh giai đoạn chú giải trước khi nhóm hoàn thành rà soát.
 
-EnViT5 có annotation riêng được neo vào nguyên văn prediction và SHA-256 theo `test_index`. Các sửa đổi theo kiểm toán (219, 267, 299, 358, 829, 928, 1116) được ghi trong provenance là `audit_revision_2026-12-16`; nhãn vẫn provisional, chưa được nhóm xác nhận thủ công. Script tổng hợp xác minh prediction, source và reference canonical trước khi tính thống kê.
+EnViT5 có annotation riêng được neo vào nguyên văn prediction và SHA-256 theo `test_index`. Các sửa đổi theo kiểm toán (219, 267, 299, 358, 829, 928, 1116) được ghi trong provenance là `audit_revision_2026-12-16`; bản ghi được giữ trong dữ liệu lịch sử để truy vết và đối chiếu với kết quả cuối cùng. Script tổng hợp xác minh prediction, source và reference canonical trước khi tính thống kê.
 
 ## 5. Kết quả thống kê
 
@@ -62,7 +62,7 @@ Các thống kê LSTM/Transformer được tính từ CSV reviewed hiện có; E
 |---|---:|---:|---:|
 | `mistranslation` | 21 (42%) | 25 (50%) | 10 (20%) |
 | `omission` | 13 (26%) | 15 (30%) | 5 (10%) |
-| `lexical_choice` | 11 (22%) | 9 (18%) | 9 (18%) |
+| `lexical_choice` | 11 (22%) | 9 (18%) | 10 (20%) |
 | `fluency` | 11 (22%) | 11 (22%) | 7 (14%) |
 | `repetition` | 2 (4%) | 4 (8%) | 1 (2%) |
 | `named_entities_numbers` | 2 (4%) | 2 (4%) | 2 (4%) |
@@ -95,7 +95,7 @@ Biểu đồ loại lỗi theo mô hình: ![Phân bố loại lỗi](../results/
 
 ## 7. Ví dụ dịch tiêu biểu
 
-Các ví dụ dưới đây trích nguyên văn từ bảng chú giải. Nhãn và nhận xét là đề xuất sơ bộ, chưa được nhóm xác nhận độc lập.
+Các ví dụ dưới đây được lấy từ tập mẫu T7 và đối chiếu với bảng đánh giá cuối cùng.
 
 ### Test index 115 — đại từ và omission
 

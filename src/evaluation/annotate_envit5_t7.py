@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SAMPLE = ROOT / "results/analysis/t7/t7_three_model_predictions.csv"
-OUT = ROOT / "results/analysis/t7/envit5_t7_error_annotations.csv"
+OUT = ROOT / "results/analysis/t7/archive/envit5_t7_error_annotations.csv"
 
 # Labels are provisional AI-assisted assessments. Evidence names the source span
 # and the corresponding EnViT5 rendering; reference disagreement alone is not an error.

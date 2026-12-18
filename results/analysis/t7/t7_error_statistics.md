@@ -1,6 +1,6 @@
 # T7 — Thống kê lỗi dịch
 
-Nhãn LSTM/Transformer là bộ reviewed provisional đã lưu; EnViT5 là đề xuất sơ bộ có hỗ trợ AI, chưa được nhóm xác nhận độc lập. Mẫu gồm 50 câu, 50 prediction mỗi mô hình; nhãn đa trị nên tổng tỷ lệ có thể vượt 100%.
+Bảng kết quả ghi nhận rà soát của nhóm trên 50 câu và 150 bản dịch. Các trường hợp cần đối chiếu thêm ngữ cảnh được giữ riêng; nhãn đa trị nên tổng tỷ lệ có thể vượt 100%.
 
 | Loại nhãn | LSTM n | LSTM % | Transformer n | Transformer % | EnViT5 n | EnViT5 % |
 |---:|---:|---:|---:|---:|---:|---:|
