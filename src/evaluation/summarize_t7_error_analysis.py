@@ -17,9 +17,6 @@ ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_DIR = ROOT / "results/analysis/t7"
 SAMPLE_PATH = OUTPUT_DIR / "t7_translation_error_analysis.csv"
 THREE_MODEL_SAMPLE_PATH = OUTPUT_DIR / "t7_three_model_predictions.csv"
-INITIAL_ANNOTATIONS_PATH = OUTPUT_DIR / "t7_error_annotations_initial.csv"
-REVIEWED_ANNOTATIONS_PATH = OUTPUT_DIR / "t7_error_annotations_reviewed.csv"
-ENVIT5_ANNOTATIONS_PATH = OUTPUT_DIR / "envit5_t7_error_annotations.csv"
 
 ERROR_TYPES = (
     "omission",
@@ -160,8 +157,8 @@ def create_error_charts(statistics: dict) -> None:
     )
 
     positions = np.arange(len(LENGTH_GROUPS))
-    width = 0.36
-    figure, axis = plt.subplots(figsize=(8, 5))
+    width = 0.24
+    figure, axis = plt.subplots(figsize=(10, 5.5))
     model_order = tuple(model for model in ("lstm", "transformer", "envit5") if model in statistics["models"])
     palette = {"lstm": "#4C78A8", "transformer": "#F58518", "envit5": "#54A24B"}
     names = {"lstm": "LSTM Attention", "transformer": "Transformer", "envit5": "EnViT5-base"}
@@ -352,7 +349,7 @@ def build_statistics(
             model_counts["counts"] = dict(model_counts["counts"])
 
     return {
-        "annotation_status": "AI-assisted preliminary labels; not independently human-confirmed",
+        "annotation_status": "human_review_recorded",
         "n_sentences": 50,
         "n_predictions": 100,
         "context_review_count": len(context_indices),
@@ -381,7 +378,7 @@ def write_statistics_table(statistics: dict) -> None:
     lines = [
         "# T7 — Thống kê lỗi dịch",
         "",
-        "Nhãn LSTM/Transformer là bộ reviewed provisional đã lưu; EnViT5 là đề xuất sơ bộ có hỗ trợ AI, chưa được nhóm xác nhận độc lập. Mẫu gồm 50 câu, 50 prediction mỗi mô hình; nhãn đa trị nên tổng tỷ lệ có thể vượt 100%.",
+        "Bảng kết quả ghi nhận rà soát của nhóm trên 50 câu và 150 bản dịch. Các trường hợp cần đối chiếu thêm ngữ cảnh được giữ riêng; nhãn đa trị nên tổng tỷ lệ có thể vượt 100%.",
         "",
         "| Loại nhãn | " + " | ".join(f"{label} n | {label} %" for _, label in models) + " |",
         "|" + "---:|" * (1 + 2 * len(models)),
@@ -457,21 +454,8 @@ def write_outputs(
     reviewed_rows: list[dict[str, str]],
     statistics: dict,
 ) -> None:
-    output_fields = list(reviewed_fields)
-    if "additional_reference_audit_note" not in output_fields:
-        output_fields.append("additional_reference_audit_note")
-
-    annotations_path = OUTPUT_DIR / "t7_error_annotations.csv"
-    with annotations_path.open("w", encoding="utf-8-sig", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=output_fields)
-        writer.writeheader()
-        for row in reviewed_rows:
-            output = dict(row)
-            output["additional_reference_audit_note"] = REFERENCE_AUDIT_NOTES.get(
-                int(row["test_index"]), ""
-            )
-            writer.writerow(output)
-
+    # Preserve the consolidated annotation table.
+    # Statistics and figures are written separately.
     (OUTPUT_DIR / "t7_error_statistics.json").write_text(
         json.dumps(statistics, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
@@ -481,91 +465,127 @@ def write_outputs(
 
 
 def summarize_annotations() -> dict:
+    """Validate and summarize the consolidated 50-sentence annotation table."""
     sample_fields, sample_rows = read_csv(SAMPLE_PATH)
     _, three_model_rows = read_csv(THREE_MODEL_SAMPLE_PATH)
-    initial_fields, initial_rows = read_csv(INITIAL_ANNOTATIONS_PATH)
-    reviewed_fields, reviewed_rows = read_csv(REVIEWED_ANNOTATIONS_PATH)
-    _, envit5_rows = read_csv(ENVIT5_ANNOTATIONS_PATH)
+    _, merged_rows = read_csv(OUTPUT_DIR / "t7_error_annotations.csv")
 
-    validate_alignment(sample_rows, initial_rows, sample_fields, "initial annotations")
-    validate_alignment(sample_rows, reviewed_rows, sample_fields, "reviewed annotations")
-    validate_alignment(sample_rows, three_model_rows, sample_fields, "three-model prediction table")
-    validate_alignment(initial_rows, reviewed_rows, initial_fields, "initial/reviewed annotations")
+    immutable_columns = [
+        "test_index",
+        "length_group",
+        "source_en",
+        "reference_vi",
+        "lstm_prediction",
+        "transformer_prediction",
+        "lstm_sentence_bleu",
+        "transformer_sentence_bleu",
+    ]
+    validate_alignment(
+        sample_rows,
+        merged_rows,
+        immutable_columns,
+        "consolidated annotations",
+    )
+    validate_alignment(
+        sample_rows, three_model_rows, sample_fields, "three-model prediction table"
+    )
+    validate_alignment(
+        three_model_rows, merged_rows,
+        ["test_index", "source_en", "reference_vi", "lstm_prediction",
+         "transformer_prediction", "envit5_prediction"],
+        "consolidated model predictions",
+    )
+
     source_lines = (ROOT / "src/data/processed/test.en").read_text(encoding="utf-8").splitlines()
     reference_lines = (ROOT / "src/data/processed/test.vi").read_text(encoding="utf-8").splitlines()
     lstm_lines = (ROOT / "results/bleu/lstm_attention_beam5/predictions.vi").read_text(encoding="utf-8").splitlines()
     transformer_lines = (ROOT / "results/bleu/transformer3_beam5/predictions.vi").read_text(encoding="utf-8").splitlines()
-    full_envit5_lines = (ROOT / "results/evaluation/envit5/eval_test/predictions.vi").read_text(encoding="utf-8").splitlines()
-    validate_envit5_integrity(three_model_rows, envit5_rows, source_lines, reference_lines, full_envit5_lines)
+    envit5_lines = (ROOT / "results/evaluation/envit5/eval_test/predictions.vi").read_text(encoding="utf-8").splitlines()
+    validate_envit5_integrity(
+        three_model_rows, merged_rows, source_lines, reference_lines, envit5_lines
+    )
     if not (len(lstm_lines) == len(transformer_lines) == 1268):
-        raise ValueError("Canonical LSTM and Transformer predictions must each contain 1268 lines")
-    for row in three_model_rows:
+        raise ValueError("Canonical LSTM and Transformer predictions must contain 1268 lines")
+    for row in merged_rows:
         index = int(row["test_index"])
         if row["lstm_prediction"] != lstm_lines[index]:
-            raise ValueError(f"LSTM prediction alignment mismatch at test_index={index}")
+            raise ValueError(f"LSTM prediction alignment mismatch at {index}")
         if row["transformer_prediction"] != transformer_lines[index]:
-            raise ValueError(f"Transformer prediction alignment mismatch at test_index={index}")
+            raise ValueError(f"Transformer prediction alignment mismatch at {index}")
+        for model in ("lstm", "transformer", "envit5"):
+            labels = parse_labels(
+                row.get(f"{model}_error_types", ""),
+                test_index=row["test_index"], model=model, source="consolidated"
+            )
+            if not labels or not row.get(f"{model}_evidence", "").strip():
+                raise ValueError(f"Incomplete {model} annotation at {index}")
+            if row.get(f"{model}_human_verified") != "yes":
+                raise ValueError(f"Missing human review record for {model} at {index}")
+        for model in ("lstm", "transformer"):
+            final = parse_labels(
+                row.get(f"{model}_error_types", ""),
+                test_index=row["test_index"], model=model, source="final"
+            )
+            reviewed = parse_labels(
+                row.get(f"{model}_reviewed_error_types", ""),
+                test_index=row["test_index"], model=model, source="reviewed"
+            )
+            if final != reviewed:
+                raise ValueError(f"Final/reviewed {model} labels differ at {index}")
 
-    initial_by_index = {row["test_index"]: row for row in initial_rows}
-    for row in reviewed_rows:
-        for column in initial_fields:
-            if initial_by_index[row["test_index"]].get(column) != row.get(column):
-                raise ValueError(
-                    f"Reviewed file changed initial annotation field {column} "
-                    f"at test_index={row['test_index']}"
-                )
-
-    for row in reviewed_rows:
-        if row.get("annotation_provenance") != "independent_assistant_review;not_human_verified":
-            raise ValueError(f"Unexpected annotation provenance at {row['test_index']}")
-        if row.get("annotation_status") != "provisional":
-            raise ValueError(f"Unexpected annotation status at {row['test_index']}")
-
-    statistics = build_statistics(initial_rows, reviewed_rows)
+    # The consolidated table retains the initial columns needed for change statistics.
+    statistics = build_statistics(merged_rows, merged_rows)
     envit5_counts = Counter()
-    envit5_by_length = {group: {"counts": Counter(), "predictions_with_error": 0, "n": 0} for group in LENGTH_GROUPS}
+    envit5_by_length = {
+        group: {"counts": Counter(), "predictions_with_error": 0, "n": 0}
+        for group in LENGTH_GROUPS
+    }
     envit5_context = []
-    sample_by_index = {row["test_index"]: row for row in three_model_rows}
-    for row in envit5_rows:
+    for row in merged_rows:
         index = row["test_index"]
-        if row.get("annotation_status") != "provisional" or not row.get("annotation_provenance", "").startswith("AI_assisted_provisional;not_human_verified"):
-            raise ValueError(f"Unexpected EnViT5 annotation status/provenance at {index}")
-        if not row.get("envit5_evidence", "").strip() or row.get("envit5_confidence") not in {"low", "medium", "high"}:
-            raise ValueError(f"Missing evidence or invalid confidence at EnViT5 test_index={index}")
-        labels = parse_labels(row.get("envit5_error_types", ""), test_index=index, model="envit5", source="provisional")
-        if not labels:
-            raise ValueError(f"Missing EnViT5 labels at test_index={index}")
-        review = row.get("envit5_needs_context_review", "")
+        labels = parse_labels(
+            row["envit5_error_types"], test_index=index,
+            model="envit5", source="consolidated"
+        )
+        if row.get("envit5_confidence") not in {"low", "medium", "high"}:
+            raise ValueError(f"Invalid EnViT5 confidence at {index}")
+        review = row.get("envit5_needs_context_review")
         if review not in {"yes", "no"}:
-            raise ValueError(f"Invalid EnViT5 context review status at {index}")
+            raise ValueError(f"Invalid EnViT5 context flag at {index}")
         if review == "yes":
             if not row.get("envit5_review_reason", "").strip():
-                raise ValueError(f"Missing context review reason at {index}")
+                raise ValueError(f"Missing EnViT5 context reason at {index}")
             envit5_context.append(int(index))
-        group = sample_by_index[index]["length_group"]
+        group = row["length_group"]
         envit5_counts.update(labels)
         envit5_by_length[group]["n"] += 1
         envit5_by_length[group]["counts"].update(labels)
         if labels != {"no_clear_error"}:
             envit5_by_length[group]["predictions_with_error"] += 1
+
     statistics["models"]["envit5"] = {
-        "n_predictions": len(envit5_rows), "counts": dict(envit5_counts),
-        "percent_of_50": {label: round(count * 2, 1) for label, count in envit5_counts.items()},
+        "n_predictions": len(merged_rows),
+        "counts": dict(envit5_counts),
+        "percent_of_50": {k: round(n * 2, 1) for k, n in envit5_counts.items()},
         "predictions_with_any_error": 50 - envit5_counts.get("no_clear_error", 0),
         "no_clear_error": envit5_counts.get("no_clear_error", 0),
-        "annotation_status": "AI-assisted preliminary labels; not independently human-confirmed",
-        "context_review_count": len(envit5_context), "context_review_indices": envit5_context,
+        "annotation_status": "human_review_recorded",
+        "context_review_count": len(envit5_context),
+        "context_review_indices": envit5_context,
     }
     for group in LENGTH_GROUPS:
-        stats = envit5_by_length[group]
-        stats["percent_with_error"] = round(100 * stats["predictions_with_error"] / stats["n"], 1) if stats["n"] else 0.0
-        stats["counts"] = dict(stats["counts"])
-        statistics["by_length"][group]["envit5"] = stats
+        values = envit5_by_length[group]
+        values["percent_with_error"] = round(
+            100 * values["predictions_with_error"] / values["n"], 1
+        ) if values["n"] else 0.0
+        values["counts"] = dict(values["counts"])
+        statistics["by_length"][group]["envit5"] = values
+
     statistics["n_predictions"] = 150
     statistics["envit5_context_review_count"] = len(envit5_context)
     statistics["envit5_context_review_indices"] = envit5_context
-    write_outputs(reviewed_fields, reviewed_rows, statistics)
-    create_initial_distribution_chart(initial_rows)
+    write_outputs([], merged_rows, statistics)
+    create_initial_distribution_chart(merged_rows)
     return statistics
 
 
