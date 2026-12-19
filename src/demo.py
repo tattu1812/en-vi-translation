@@ -20,6 +20,7 @@ from src.data.dataloader import BOS_ID, DATA_DIR, EOS_ID, PAD_ID, TOKENIZER_PATH
 from src.decoding.beam_search import beam_search
 from src.decoding.greedy import greedy_decode
 from src.train import SPECS
+from src.evaluation.attention_data import aggregate_attention, labels
 
 
 # Same logic as load_model / decode_tokens in src/evaluate.py, copied here on purpose: importing src.evaluate also imports
@@ -89,15 +90,16 @@ def attention_figure(m, sp, src_ids, out_ids, device):
         else:
             _, cross = m["model"](src, tgt_in, return_attn=True)          # last decoder layer, (1, heads, T, S)
             grid, title = cross[0].mean(0), "Cross-attention lớp decoder cuối (trung bình các head)"
-    fig = Figure(figsize=(max(4.5, 0.5 * len(src_ids) + 2), max(3.0, 0.42 * len(out_ids) + 1.8)), layout="constrained")
+    grouped = aggregate_attention(grid.float().cpu().numpy(), sp, src_ids, out_ids)
+    source_labels, target_labels = labels(grouped.source_groups), labels(grouped.target_groups)
+    grid = grouped.weights
+    fig = Figure(figsize=(max(6, 0.65 * len(source_labels) + 2), max(4, 0.4 * len(target_labels) + 2)), layout="constrained")
     ax = fig.subplots()
-    grid = grid.float().cpu().numpy()
-    # fixed lower bound, and an upper bound of at least 0.5: a near-uniform grid (an undertrained model) must not look saturated
-    image = ax.imshow(grid, cmap="Blues", aspect="auto", vmin=0, vmax=max(float(grid.max()), 0.5))
-    fig.colorbar(image, ax=ax, label="trọng số attention")
-    ax.set_xticks(range(len(src_ids)), [sp.id_to_piece(i) for i in src_ids], rotation=90)
-    ax.set_yticks(range(len(out_ids)), [sp.id_to_piece(i) for i in out_ids])
-    ax.set(xlabel="token nguồn (tiếng Anh)", ylabel="token đích (tiếng Việt)", title=title)
+    image = ax.imshow(grid, cmap="Blues", aspect="auto", interpolation="nearest", vmin=0, vmax=max(float(grid.max()), 1.0))
+    fig.colorbar(image, ax=ax, label="Attention gộp nguồn, trung bình đích")
+    ax.set_xticks(range(len(source_labels)), source_labels, rotation=90, fontsize=8)
+    ax.set_yticks(range(len(target_labels)), target_labels, fontsize=8)
+    ax.set(xlabel="Từ nguồn (tiếng Anh)", ylabel="Từ sinh ra (tiếng Việt)", title=title)
     return fig
 
 
