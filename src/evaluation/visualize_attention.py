@@ -1,7 +1,6 @@
 """Replay the selected beam-5 path and export real decoder attention on CPU."""
-import argparse, hashlib, json, math, pathlib, subprocess
+import argparse, hashlib, json, pathlib, subprocess
 import numpy as np
-import sentencepiece as spm
 import torch
 import matplotlib
 matplotlib.use('Agg')

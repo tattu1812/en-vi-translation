@@ -92,7 +92,7 @@ def render(attention_dir, output, position_only=False):
                 if model == 'transformer' and attention.shape[0] != 4:
                     raise ValueError('expected four heads')
                 fig, ax = plt.subplots(figsize=(max(9,len(xs)*.25+3), max(6,len(ys)*.22+2)))
-                im = draw(ax, matrix, xs, ys, f'{model.upper()} cross-attention — example {number} — '+('position-only' if position_only else 'word-level sum'), vmax, position_only)
+                im = draw(ax, matrix, xs, ys, f'{model.upper()} cross-attention — example {number} — '+('position-only' if position_only else 'word-level attention'), vmax, position_only)
                 fig.colorbar(im,ax=ax,label='Attention weight' if position_only else 'Source-summed, target-mean attention');fig.tight_layout()
                 save_figure(fig, output / f'{model}_{name}_mean')
                 if model == 'transformer':
@@ -101,7 +101,7 @@ def render(attention_dir, output, position_only=False):
                         im=draw(ax,attention[h],xs,ys,f'Head {h+1}',vmax,position_only)
                     fig.subplots_adjust(left=.08,right=.88,bottom=.10,top=.92,wspace=.25,hspace=.38)
                     cax=fig.add_axes([.91,.25,.015,.5]);fig.colorbar(im,cax=cax,label='Attention weight' if position_only else 'Source-summed, target-mean attention')
-                    fig.suptitle(f'Transformer final decoder cross-attention — example {number} — '+('position-only' if position_only else 'word-level sum'))
+                    fig.suptitle(f'Transformer final decoder cross-attention — example {number} — '+('position-only' if position_only else 'word-level attention'))
                     save_figure(fig,output / f'transformer_{name}_heads')
 
 

@@ -55,7 +55,6 @@ def main():
             if not np.allclose(grouped.weights.sum(axis=-1), 1, atol=2e-5) or grouped.weights.max() > 1.00002:
                 raise ValueError('word attention is not row-normalized')
             collected[kind,name] = (grouped.weights, labels(grouped.source_groups), labels(grouped.target_groups))
-            print(kind, name, 'decoded and validated', flush=True)
         del model, ck
     for name in SENTENCES:
         l, xs, yl = collected['lstm',name]
